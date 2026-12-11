@@ -1,0 +1,14 @@
+{
+  "name": "nextgen-ai-workforce",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Provider-agnostic orchestration core for NEXTGEN AI WORKFORCE.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/workforce-manager.js && node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
