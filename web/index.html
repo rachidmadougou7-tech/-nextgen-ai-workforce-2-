@@ -7,6 +7,7 @@
   <meta name="description" content="NEXTGEN AI WORKFORCE — espace de travail multi-agents pour NOVA CITY et vos projets.">
   <title>NEXTGEN AI WORKFORCE</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./agent-workspace.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
@@ -74,6 +75,26 @@
     </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
+
+  <dialog id="agent-workspace-dialog" class="agent-workspace-dialog">
+    <div class="agent-workspace-shell">
+      <section class="agent-scene-panel" aria-label="Bureau 3D du Software Engineer">
+        <canvas aria-label="Scène 3D du bureau de développement"></canvas>
+        <div class="agent-scene-overlay"><span>NEXTGEN / ENGINEERING LAB</span><span>3D WORKSPACE · PILOT</span></div>
+        <p class="agent-scene-note" data-model-note>Robot de démonstration. Le fichier GLB personnel sera branché lorsqu'il sera disponible.</p>
+      </section>
+      <aside class="agent-workspace-side">
+        <div class="agent-workspace-top"><div><span class="eyebrow">ESPACE SPÉCIALISTE 02</span><h2>Software Engineer</h2></div><button class="agent-workspace-close" type="button" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></div>
+        <span class="agent-pilot-status"><i></i> Prototype visuel — agent IA non connecté</span>
+        <section class="agent-workspace-card"><h3>SON ENVIRONNEMENT</h3><p>Studio de développement compact avec poste de travail, doubles écrans, terminal visuel et robot animé.</p></section>
+        <section class="agent-workspace-card"><h3>SES MISSIONS PRÉVUES</h3><p>Développement web, programmation, intégration API, correction de bugs et maintenance logicielle.</p></section>
+        <div class="agent-workspace-actions">
+          <button class="button button-primary" type="button" data-prepare-mission>Préparer une mission</button>
+          <p class="fine-print">Cette action préremplit le formulaire général. L'affectation directe au spécialiste et l'exécution autonome ne sont pas encore implémentées.</p>
+        </div>
+      </aside>
+    </div>
+  </dialog>
 
   <dialog id="project-dialog" class="dialog">
     <form id="project-form" method="dialog" class="panel dialog-panel">
