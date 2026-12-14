@@ -93,6 +93,17 @@ async function loadDashboard() {
       ...agent,
       indexLabel: "SPÉCIALISTE "+String(AGENTS.indexOf(agent)+1).padStart(2,"0"),
       modelUrl: agentModelUrl(agent),
+      onSendMessage: async ({ message, history }) => {
+        if (agent.id !== "software_engineer") {
+          throw new Error("Le moteur IA de ce spécialiste n'est pas encore connecté.");
+        }
+        const { data, error } = await supabase.functions.invoke("specialist-chat", {
+          body: { agent_id: agent.id, project_id: activeProjectId, message, history }
+        });
+        if (error) throw error;
+        if (!data?.reply) throw new Error(data?.error || "Le spécialiste n'a pas renvoyé de réponse.");
+        return data.reply;
+      },
       onPrepareMission: () => {
         $("agent-workspace-dialog").close();
         if (!projects.length) { toast("Créez d'abord un projet."); return; }
