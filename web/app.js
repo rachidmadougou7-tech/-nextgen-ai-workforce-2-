@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+import { openSoftwareEngineerWorkspace } from "./agent-workspace.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
@@ -68,10 +69,31 @@ async function loadDashboard() {
       <span><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.description || "Espace de travail")}</small></span>
       <span class="tag">${escapeHtml(p.status)}</span>
     </button>`).join("");
-  $("agent-list").innerHTML = (agents ?? []).map((agent) => `
-    <div class="agent-item"><span class="agent-icon">${escapeHtml(agent.display_name.slice(0,1))}</span>
-      <span><strong>${escapeHtml(agent.display_name)}</strong><small>${escapeHtml(agent.description)}</small></span>
-      <span class="agent-state">RÔLE PRÉVU</span></div>`).join("");
+  $("agent-list").innerHTML = (agents ?? []).map((agent) => {
+    const isPilot = /software[ _-]?engineer/i.test([agent.id, agent.display_name, agent.specialty].filter(Boolean).join(" "));
+    return isPilot
+      ? `<button class="agent-item agent-card-button" data-agent-pilot="software-engineer" type="button" aria-label="Ouvrir le bureau 3D Software Engineer">
+          <span class="agent-icon">${escapeHtml(agent.display_name.slice(0,1))}</span>
+          <span><strong>${escapeHtml(agent.display_name)}</strong><small>${escapeHtml(agent.description)}</small><span class="agent-open-hint">OUVRIR LE BUREAU 3D PILOTE ↗</span></span>
+          <span class="agent-state">APERÇU</span></button>`
+      : `<div class="agent-item"><span class="agent-icon">${escapeHtml(agent.display_name.slice(0,1))}</span>
+          <span><strong>${escapeHtml(agent.display_name)}</strong><small>${escapeHtml(agent.description)}</small></span>
+          <span class="agent-state">RÔLE PRÉVU</span></div>`;
+  }).join("");
+  document.querySelector("[data-agent-pilot='software-engineer']")?.addEventListener("click", () => {
+    openSoftwareEngineerWorkspace({
+      modelUrl: new URL("./assets/agents/imageto3d-textured-model.glb", import.meta.url).href,
+      onPrepareMission: () => {
+        $("agent-workspace-dialog").close();
+        if (!projects.length) { toast("Créez d'abord un projet."); return; }
+        $("mission-project").value = activeProjectId;
+        $("mission-title").value = "Mission Software Engineer";
+        $("mission-objective").value = "Spécialiste demandé : Software Engineer.\n\nDécrivez ici le travail à préparer. Attention : l'affectation directe et l'exécution autonome de cet agent ne sont pas encore connectées.";
+        $("mission-dialog").showModal();
+        toast("Formulaire général prérempli ; l'agent n'exécutera pas encore cette mission.");
+      }
+    });
+  });
   $("mission-project").innerHTML = projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
   $("mission-project").value = activeProjectId;
   await loadMissions();

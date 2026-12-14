@@ -7,9 +7,10 @@
   <meta name="description" content="NEXTGEN AI WORKFORCE — espace de travail multi-agents pour NOVA CITY et vos projets.">
   <title>NEXTGEN AI WORKFORCE</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./agent-workspace.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="NEXTGEN AI WORKFORCE accueil">
@@ -23,7 +24,7 @@
     </header>
 
     <section id="auth-view" class="auth-layout">
-      <div class="intro">
+      <div class="intro"><div class="cosmic-stage" aria-hidden="true"><div class="cosmic-grid"></div><div class="orbit orbit-a"><i></i></div><div class="orbit orbit-b"><i></i></div><div class="orbit orbit-c"><i></i></div><div class="core"><span class="core-glow"></span><strong>N</strong><small>WORKFORCE CORE</small></div><span class="orbit-node node-one">AI</span><span class="orbit-node node-two">3D</span><span class="orbit-node node-three">∞</span><span class="orbit-node node-four">✦</span></div>
         <span class="eyebrow">CENTRE DE COMMANDE MULTI-AGENTS</span>
         <h1>Transformez vos idées en <span>missions concrètes.</span></h1>
         <p>Planifiez, organisez et suivez le travail de vos spécialistes depuis un espace unique, conçu aussi pour iPhone.</p>
@@ -47,7 +48,7 @@
     </section>
 
     <section id="dashboard-view" class="hidden">
-      <div class="dashboard-heading">
+      <div class="dashboard-visual"><div class="dashboard-visual-copy"><span class="eyebrow">NEXTGEN COMMAND DECK</span><h2>Un seul centre.<br><span>Une équipe sans frontières.</span></h2><p>Visualisez vos projets, orchestrez vos spécialistes et gardez chaque décision sous contrôle.</p></div><div class="mini-orbit" aria-hidden="true"><div class="mini-ring ring-one"></div><div class="mini-ring ring-two"></div><div class="mini-core">N<span>AI</span></div><i class="mini-dot dot-a"></i><i class="mini-dot dot-b"></i><i class="mini-dot dot-c"></i></div></div><div class="dashboard-heading">
         <div><span class="eyebrow">VOTRE ESPACE DE TRAVAIL</span><h1>Tableau de bord</h1><p>Chaque mission est suivie. Rien n'est déclaré terminé sans vérification.</p></div>
         <span class="status-chip"><i></i> Infrastructure connectée</span>
       </div>
@@ -75,6 +76,26 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
 
+  <dialog id="agent-workspace-dialog" class="agent-workspace-dialog">
+    <div class="agent-workspace-shell">
+      <section class="agent-scene-panel" aria-label="Bureau 3D du Software Engineer">
+        <canvas aria-label="Scène 3D du bureau de développement"></canvas>
+        <div class="agent-scene-overlay"><span>NEXTGEN / ENGINEERING LAB</span><span>3D WORKSPACE · PILOT</span></div>
+        <p class="agent-scene-note" data-model-note>Chargement du modèle 3D du Software Engineer… Si le GLB ne se charge pas, un robot de démonstration prendra le relais.</p>
+      </section>
+      <aside class="agent-workspace-side">
+        <div class="agent-workspace-top"><div><span class="eyebrow">ESPACE SPÉCIALISTE 02</span><h2>Software Engineer</h2></div><button class="agent-workspace-close" type="button" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></div>
+        <span class="agent-pilot-status"><i></i> Prototype visuel — agent IA non connecté</span>
+        <section class="agent-workspace-card"><h3>SON ENVIRONNEMENT</h3><p>Studio de développement compact avec poste de travail, doubles écrans, terminal visuel et robot animé.</p></section>
+        <section class="agent-workspace-card"><h3>SES MISSIONS PRÉVUES</h3><p>Développement web, programmation, intégration API, correction de bugs et maintenance logicielle.</p></section>
+        <div class="agent-workspace-actions">
+          <button class="button button-primary" type="button" data-prepare-mission>Préparer une mission</button>
+          <p class="fine-print">Cette action préremplit le formulaire général. L'affectation directe au spécialiste et l'exécution autonome ne sont pas encore implémentées.</p>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
   <dialog id="project-dialog" class="dialog">
     <form id="project-form" method="dialog" class="panel dialog-panel">
       <div class="section-heading"><h2>Nouveau projet</h2><button class="icon-button" value="cancel" aria-label="Fermer">×</button></div>
@@ -95,6 +116,8 @@
       <p class="fine-print">La mission sera planifiée et attribuée. Aucune action sensible ne sera exécutée sans approbation.</p>
     </form>
   </dialog>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+  <script type="module" src="./scene-motion.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
