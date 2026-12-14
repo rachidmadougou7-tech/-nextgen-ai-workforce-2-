@@ -81,7 +81,7 @@
       <section class="agent-scene-panel" aria-label="Bureau 3D du Software Engineer">
         <canvas aria-label="Scène 3D du bureau de développement"></canvas>
         <div class="agent-scene-overlay"><span>NEXTGEN / ENGINEERING LAB</span><span>3D WORKSPACE · PILOT</span></div>
-        <p class="agent-scene-note" data-model-note>Robot de démonstration. Le fichier GLB personnel sera branché lorsqu'il sera disponible.</p>
+        <p class="agent-scene-note" data-model-note>Chargement du modèle 3D du Software Engineer… Si le GLB ne se charge pas, un robot de démonstration prendra le relais.</p>
       </section>
       <aside class="agent-workspace-side">
         <div class="agent-workspace-top"><div><span class="eyebrow">ESPACE SPÉCIALISTE 02</span><h2>Software Engineer</h2></div><button class="agent-workspace-close" type="button" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></div>
@@ -116,6 +116,7 @@
       <p class="fine-print">La mission sera planifiée et attribuée. Aucune action sensible ne sera exécutée sans approbation.</p>
     </form>
   </dialog>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
   <script type="module" src="./scene-motion.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
