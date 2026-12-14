@@ -83,6 +83,10 @@ export async function openAgentWorkspace(agent){
   if(!THREE)THREE=await import(THREE_CDN);
   if(!state)state=createScene(dialog.querySelector("canvas"));
   else{stopRender();state.scene.remove(state.robot);state.robot=fallbackRobot(THREE);state.robot.position.set(0,0,1.05);state.robot.scale.setScalar(.83);state.scene.add(state.robot);state.mixer=null;state.started=performance.now();}
+  if(observer)observer.disconnect();
+  const canvas=dialog.querySelector("canvas");
+  observer=new ResizeObserver(()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);});
+  observer.observe(canvas);
   state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
  }catch(error){dialog.querySelector("[data-model-note]").textContent="WebGL/Three.js indisponible sur cet appareil. Le panneau reste accessible.";console.warn("3D workspace unavailable",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
