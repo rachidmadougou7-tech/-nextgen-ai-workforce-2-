@@ -78,20 +78,21 @@
 
   <dialog id="agent-workspace-dialog" class="agent-workspace-dialog">
     <div class="agent-workspace-shell">
-      <section class="agent-scene-panel" aria-label="Bureau 3D du Software Engineer">
-        <canvas aria-label="Scène 3D du bureau de développement"></canvas>
-        <div class="agent-scene-overlay"><span>NEXTGEN / ENGINEERING LAB</span><span>3D WORKSPACE · PILOT</span></div>
-        <p class="agent-scene-note" data-model-note>Chargement du modèle 3D du Software Engineer… Si le GLB ne se charge pas, un robot de démonstration prendra le relais.</p>
+      <section class="agent-scene-panel" aria-label="Espace de travail 3D du spécialiste">
+        <canvas aria-label="Scène 3D et mini-bot animé"></canvas>
+        <div class="agent-scene-overlay"><span>NEXTGEN / IMMERSIVE LAB</span><span data-agent-index>SPÉCIALISTE 01</span></div>
+        <div class="agent-speech-bubble" data-agent-bubble data-mood="neutral" aria-live="polite">Je suis prêt à recevoir une mission.</div>
+        <p class="agent-scene-note" data-model-note>Chargement du modèle 3D…</p>
       </section>
       <aside class="agent-workspace-side">
-        <div class="agent-workspace-top"><div><span class="eyebrow">ESPACE SPÉCIALISTE 02</span><h2>Software Engineer</h2></div><button class="agent-workspace-close" type="button" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></div>
-        <span class="agent-pilot-status"><i></i> Prototype visuel — agent IA non connecté</span>
-        <section class="agent-workspace-card"><h3>SON ENVIRONNEMENT</h3><p>Studio de développement compact avec poste de travail, doubles écrans, terminal visuel et robot animé.</p></section>
-        <section class="agent-workspace-card"><h3>SES MISSIONS PRÉVUES</h3><p>Développement web, programmation, intégration API, correction de bugs et maintenance logicielle.</p></section>
-        <div class="agent-workspace-actions">
-          <button class="button button-primary" type="button" data-prepare-mission>Préparer une mission</button>
-          <p class="fine-print">Cette action préremplit le formulaire général. L'affectation directe au spécialiste et l'exécution autonome ne sont pas encore implémentées.</p>
-        </div>
+        <div class="agent-workspace-top"><div><span class="eyebrow">ESPACE SPÉCIALISTE</span><h2 data-agent-name>Agent</h2></div><button class="agent-workspace-close" type="button" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></div>
+        <span class="agent-pilot-status" data-agent-status>MODE VISUEL — IA NON CONNECTÉE</span>
+        <section class="agent-workspace-card"><h3>SPÉCIALITÉ</h3><p data-agent-specialty></p><p data-agent-description></p></section>
+        <section class="agent-workspace-card"><h3>MISSIONS PRÉVUES</h3><p data-agent-missions></p></section>
+        <section class="agent-chat-card"><div class="agent-chat-heading"><h3>DIALOGUE ÉCRIT</h3><span>SANS VOIX</span></div><div class="agent-chat-list" data-chat-list aria-live="polite"><p class="agent-chat-empty">Écrivez un message au spécialiste. Le dialogue est en mode démonstration tant que son moteur IA n'est pas connecté.</p></div>
+          <form class="agent-chat-form" data-chat-form><input data-chat-input maxlength="1200" placeholder="Écrire un message…" aria-label="Votre message" required><button type="submit" aria-label="Envoyer le message">➤</button></form>
+        </section>
+        <div class="agent-workspace-actions"><button class="button button-secondary" type="button" data-work-toggle>Lancer l'animation de travail</button><button class="button button-primary" type="button" data-prepare-agent-mission>Préparer une mission</button><p class="fine-print">L'animation est une simulation visuelle. Elle ne signifie pas que l'agent travaille réellement.</p></div>
       </aside>
     </div>
   </dialog>
