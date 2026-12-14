@@ -1,7 +1,7 @@
 const THREE_CDN="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 const LOADER_CDN="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let THREE,state=null,frame=0,observer=null,loadToken=0,activeAgent=null,demoWork=false;
+let THREE,state=null,frame=0,observer=null,loadToken=0,activeAgent=null,demoWork=false,conversationHistory=[];
 
 function fallbackRobot(T){
  const root=new T.Group(),shell=new T.MeshStandardMaterial({color:0xdce8f2,metalness:.68,roughness:.3}),dark=new T.MeshStandardMaterial({color:0x17243a,metalness:.5,roughness:.3}),cyan=new T.MeshStandardMaterial({color:0x32e7ff,emissive:0x087c9b,emissiveIntensity:1.6});
@@ -68,14 +68,17 @@ function renderLoop(){
 }
 export async function openAgentWorkspace(agent){
  const dialog=document.getElementById("agent-workspace-dialog");if(!dialog)return;
- activeAgent=agent;demoWork=false;loadToken++;const token=loadToken;
+ activeAgent=agent;demoWork=false;conversationHistory=[];loadToken++;const token=loadToken;
  dialog.querySelector("[data-agent-name]").textContent=agent.name;
  dialog.querySelector("[data-agent-index]").textContent=agent.indexLabel;
  dialog.querySelector("[data-agent-specialty]").textContent=agent.specialty;
  dialog.querySelector("[data-agent-description]").textContent=agent.description;
  dialog.querySelector("[data-agent-missions]").textContent=agent.missions;
- dialog.querySelector("[data-agent-status]").textContent="MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
- dialog.querySelector("[data-chat-list]").innerHTML='<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue est en démonstration tant que son moteur IA n’est pas connecté.</p>';
+ const aiConnected=agent.id==="software_engineer"&&typeof agent.onSendMessage==="function";
+ dialog.querySelector("[data-agent-status]").textContent=aiConnected?"IA CONNECTÉE — GEMINI · MODE PILOTE":"MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
+ dialog.querySelector("[data-chat-list]").innerHTML=aiConnected?'<p class="agent-chat-empty">Software Engineer est connecté à Gemini. Décrivez votre besoin technique pour commencer.</p>':'<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue reste en démonstration tant que son moteur IA n’est pas connecté.</p>';
+ const chatInput=dialog.querySelector("[data-chat-input]");
+ chatInput.placeholder=aiConnected?"Décrivez le code ou le problème à analyser…":"Dialogue de démonstration";
  dialog.querySelector("[data-model-note]").textContent="Préparation du bureau 3D…";
  dialog.querySelector("[data-work-toggle]").textContent="Lancer l'animation de travail";
  setBubble("Je suis prêt à recevoir une mission.","neutral");dialog.showModal();
@@ -91,6 +94,26 @@ export async function openAgentWorkspace(agent){
  }catch(error){dialog.querySelector("[data-model-note]").textContent="WebGL/Three.js indisponible sur cet appareil. Le panneau reste accessible.";console.warn("3D workspace unavailable",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
  dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";setBubble(demoWork?"Animation visuelle de démonstration : aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
- dialog.querySelector("[data-chat-form]").onsubmit=event=>{event.preventDefault();const input=dialog.querySelector("[data-chat-input]"),value=input.value.trim();if(!value)return;addChatLine("user",value);input.value="";const reply="Message reçu. Cet espace est encore un prototype : mon moteur IA spécialisé et l'exécution de missions ne sont pas connectés.";addChatLine("bot",reply);setBubble("J'ai reçu ton message. Mon moteur spécialisé reste à connecter.","thinking");};
+ dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
+  event.preventDefault();
+  const form=dialog.querySelector("[data-chat-form]"),input=dialog.querySelector("[data-chat-input]"),send=form.querySelector("button[type='submit']"),value=input.value.trim();
+  if(!value||send.disabled)return;
+  addChatLine("user",value);input.value="";
+  if(!aiConnected){addChatLine("bot","Ce spécialiste est encore en démonstration. Son moteur IA sera connecté dans une prochaine étape.");setBubble("Message reçu. Mon moteur spécialisé n'est pas encore connecté.","thinking");return;}
+  const history=conversationHistory.slice(-10);
+  conversationHistory.push({role:"user",text:value});
+  send.disabled=true;send.textContent="…";input.disabled=true;
+  setBubble("J'analyse ta demande technique avec Gemini…","thinking");
+  try{
+   const reply=await agent.onSendMessage({message:value,history});
+   conversationHistory.push({role:"model",text:reply});
+   addChatLine("bot",reply);setBubble("Analyse terminée. Je peux poursuivre avec tes précisions.","positive");
+  }catch(error){
+   conversationHistory.pop();
+   const message=error?.message||"Connexion au moteur IA impossible.";
+   addChatLine("bot","Erreur de connexion : "+message);
+   setBubble("Je n'ai pas pu joindre le moteur IA. Réessaie dans un instant.","warning");
+  }finally{send.disabled=false;send.textContent="➤";input.disabled=false;input.focus();}
+ };
  dialog.addEventListener("close",()=>{stopRender();if(observer){observer.disconnect();observer=null;}},{once:true});
 }
