@@ -106,11 +106,19 @@ async function tryLoadGlb(state, modelUrl) {
       if (!sceneState || sceneState !== state) return;
       state.scene.remove(state.robot);
       state.robot = gltf.scene;
-      state.robot.position.set(0, 0, 1.05);
-      state.robot.scale.setScalar(0.85);
+      // Normalize imported GLB dimensions and origin so different exports fit the pilot scene.
+      const bounds = new THREE.Box3().setFromObject(state.robot);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const largestSide = Math.max(size.x, size.y, size.z) || 1;
+      const scale = 1.75 / largestSide;
+      state.robot.scale.setScalar(scale);
+      state.robot.position.set(-center.x * scale, -bounds.min.y * scale, 1.05 - center.z * scale);
       state.scene.add(state.robot);
       state.mixer = gltf.animations.length ? new THREE.AnimationMixer(state.robot) : null;
       if (state.mixer) gltf.animations.forEach((clip) => state.mixer.clipAction(clip).play());
+      const note = document.querySelector("[data-model-note]");
+      if (note) note.textContent = "Modèle GLB chargé. Aperçu visuel du Software Engineer.";
     }, undefined, () => {
       const note = document.querySelector("[data-model-note]");
       if (note) note.textContent = "Modèle GLB indisponible : personnage de démonstration affiché.";
