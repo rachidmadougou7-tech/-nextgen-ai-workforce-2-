@@ -6,7 +6,7 @@
   "description": "Provider-agnostic orchestration core for NEXTGEN AI WORKFORCE.",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/workforce-manager.js && node --check web/app.js && node --test"
+    "check": "node --check src/workforce-manager.js && node --check web/app.js && node --check web/agent-workspace.js && node --test"
   },
   "engines": {
     "node": ">=20"
