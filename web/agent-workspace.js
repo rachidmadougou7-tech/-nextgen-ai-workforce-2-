@@ -75,7 +75,7 @@ export async function openAgentWorkspace(agent){
  dialog.querySelector("[data-agent-description]").textContent=agent.description;
  dialog.querySelector("[data-agent-missions]").textContent=agent.missions;
  dialog.querySelector("[data-agent-status]").textContent="MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
- dialog.querySelector("[data-chat-list]").innerHTML='<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue est en démonstration tant que son moteur IA n'est pas connecté.</p>';
+ dialog.querySelector("[data-chat-list]").innerHTML='<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue est en démonstration tant que son moteur IA n’est pas connecté.</p>';
  dialog.querySelector("[data-model-note]").textContent="Préparation du bureau 3D…";
  dialog.querySelector("[data-work-toggle]").textContent="Lancer l'animation de travail";
  setBubble("Je suis prêt à recevoir une mission.","neutral");dialog.showModal();
