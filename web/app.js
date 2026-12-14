@@ -1,6 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 import { openAgentWorkspace } from "./agent-workspace.js";
+import { captureAgentError } from "./agent-diagnostics.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
@@ -97,12 +98,17 @@ async function loadDashboard() {
         if (agent.id !== "software_engineer") {
           throw new Error("Le moteur IA de ce spécialiste n'est pas encore connecté.");
         }
-        const { data, error } = await supabase.functions.invoke("specialist-chat", {
-          body: { agent_id: agent.id, project_id: activeProjectId, message, history }
-        });
-        if (error) throw error;
-        if (!data?.reply) throw new Error(data?.error || "Le spécialiste n'a pas renvoyé de réponse.");
-        return data.reply;
+        try {
+          const { data, error } = await supabase.functions.invoke("specialist-chat", {
+            body: { agent_id: agent.id, project_id: activeProjectId, message, history }
+          });
+          if (error) throw error;
+          if (!data?.reply) throw new Error(data?.error || "Le spécialiste n'a pas renvoyé de réponse.");
+          return data.reply;
+        } catch (error) {
+          await captureAgentError({ agentId: agent.id, projectId: activeProjectId, stage: "inference", provider: "gemini", error });
+          throw error;
+        }
       },
       onPrepareMission: () => {
         $("agent-workspace-dialog").close();
