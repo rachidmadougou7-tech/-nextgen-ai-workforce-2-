@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+import { captureAgentError } from "./agent-diagnostics.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
@@ -65,6 +66,7 @@ form.addEventListener("submit", async (event) => {
       ? `Demandes restantes aujourd'hui : ${data.remaining_today} sur 20.`
       : "Réponse reçue.";
   } catch (error) {
+    await captureAgentError({ agentId: "jarvis", stage: "assistant_request", provider: "gemini_tavily", error });
     pending.remove();
     addMessage("assistant", error.message || "JARVIS est temporairement indisponible.");
     status.textContent = "Vérifiez la configuration de la fonction et des clés API dans Supabase.";
