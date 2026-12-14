@@ -1,3 +1,5 @@
+import { captureAgentError } from "./agent-diagnostics.js";
+
 const THREE_CDN="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 const LOADER_CDN="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -53,7 +55,7 @@ async function loadModel(url,token){
    if(state.mixer)gltf.animations.forEach(clip=>state.mixer.clipAction(clip).play());
    const note=document.querySelector("[data-model-note]");if(note)note.textContent=gltf.animations.length?"Modèle chargé avec animations intégrées.":"Modèle chargé ; gestes avancés absents de ce GLB, animation d'ambiance utilisée.";
   },undefined,()=>{const note=document.querySelector("[data-model-note]");if(note)note.textContent="GLB indisponible : robot de démonstration affiché.";});
- }catch{const note=document.querySelector("[data-model-note]");if(note)note.textContent="Chargement 3D impossible : robot de démonstration affiché.";}
+ }catch(error){void captureAgentError({agentId:activeAgent?.id||"unknown",stage:"glb_load",provider:"gltf",error});const note=document.querySelector("[data-model-note]");if(note)note.textContent="Chargement 3D impossible : robot de démonstration affiché.";}
 }
 function stopRender(){if(frame)cancelAnimationFrame(frame);frame=0;}
 function renderLoop(){
@@ -91,7 +93,7 @@ export async function openAgentWorkspace(agent){
   observer=new ResizeObserver(()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);});
   observer.observe(canvas);
   state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
- }catch(error){dialog.querySelector("[data-model-note]").textContent="WebGL/Three.js indisponible sur cet appareil. Le panneau reste accessible.";console.warn("3D workspace unavailable",error);}
+ }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});dialog.querySelector("[data-model-note]").textContent="WebGL/Three.js indisponible sur cet appareil. Le panneau reste accessible.";console.warn("3D workspace unavailable",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
  dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";setBubble(demoWork?"Animation visuelle de démonstration : aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
  dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
