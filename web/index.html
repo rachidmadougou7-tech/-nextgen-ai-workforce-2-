@@ -52,6 +52,16 @@
         <div><span class="eyebrow">VOTRE ESPACE DE TRAVAIL</span><h1>Tableau de bord</h1><p>Chaque mission est suivie. Rien n'est déclaré terminé sans vérification.</p></div>
         <span class="status-chip"><i></i> Infrastructure connectée</span>
       </div>
+      <section class="panel jarvis-panel" aria-labelledby="jarvis-title">
+        <div class="section-heading"><div><span class="eyebrow">ASSISTANT CENTRAL</span><h2 id="jarvis-title">JARVIS</h2><p class="jarvis-subtitle">Votre interlocuteur unique pour réfléchir, rechercher et coordonner les six spécialistes.</p></div><span class="jarvis-online"><i></i> PRÊT À CONFIGURER</span></div>
+        <div id="jarvis-messages" class="jarvis-messages" aria-live="polite"><article class="jarvis-message assistant"><strong>JARVIS</strong><p>Bonjour. Je suis le point d’entrée de votre équipe NEXTGEN. Décrivez votre objectif : je vous aiderai à le clarifier et à identifier les spécialistes utiles.</p></article></div>
+        <form id="jarvis-form" class="jarvis-compose">
+          <label class="sr-only" for="jarvis-input">Votre message à JARVIS</label>
+          <textarea id="jarvis-input" rows="2" maxlength="8000" placeholder="Écrivez votre demande à JARVIS…" required></textarea>
+          <button id="jarvis-send" class="button button-primary" type="submit">Envoyer</button>
+        </form>
+        <p id="jarvis-status" class="jarvis-status">Limite prévue : 20 demandes gratuites par jour et par compte. Aucun basculement payant automatique.</p>
+      </section>
       <div class="stats-grid">
         <article class="stat-card"><span>Projets</span><strong id="project-count">0</strong><small>Espaces de travail</small></article>
         <article class="stat-card"><span>Missions</span><strong id="mission-count">0</strong><small>Enregistrées</small></article>
@@ -120,5 +130,6 @@
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
   <script type="module" src="./scene-motion.js"></script>
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./jarvis.js"></script>
 </body>
 </html>
