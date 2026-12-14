@@ -82,6 +82,7 @@ async function loadDashboard() {
   }).join("");
   document.querySelector("[data-agent-pilot='software-engineer']")?.addEventListener("click", () => {
     openSoftwareEngineerWorkspace({
+      modelUrl: new URL("./assets/agents/imageto3d-textured-model.glb", import.meta.url).href,
       onPrepareMission: () => {
         $("agent-workspace-dialog").close();
         if (!projects.length) { toast("Créez d'abord un projet."); return; }
