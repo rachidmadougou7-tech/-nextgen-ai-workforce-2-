@@ -63,3 +63,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 .dashboard-visual{min-height:220px;padding:22px 18px;border-radius:22px}.dashboard-visual-copy{max-width:65%}.dashboard-visual-copy h2{font-size:25px}.dashboard-visual-copy p{font-size:11px}.mini-orbit{width:135px;height:155px;transform:scale(.72);transform-origin:center right;margin-left:-25px}.mini-core{width:66px;height:66px}.mini-ring{width:150px;height:65px}.ring-two{width:125px;height:125px}.stats-grid{gap:8px}.stat-card{min-width:0}.stat-card strong{font-size:29px}}
 @media(max-width:380px){.dashboard-visual{padding:18px 13px}.dashboard-visual-copy{max-width:68%}.dashboard-visual-copy h2{font-size:22px}.mini-orbit{margin-left:-36px;transform:scale(.62)}.cosmic-stage{transform:scale(.84);margin-left:-6%;width:112%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* JARVIS assistant */
+.jarvis-panel{padding:clamp(18px,3vw,28px);margin:22px 0;border-radius:26px}
+.jarvis-subtitle{margin:5px 0 0;color:var(--muted);font-size:12px;max-width:620px}
+.jarvis-online{display:flex;align-items:center;gap:8px;border:1px solid #65d9d044;border-radius:99px;padding:7px 10px;color:#9cebe2;font-size:9px;letter-spacing:.1em;white-space:nowrap}
+.jarvis-online i,.status-chip i{width:7px;height:7px;border-radius:50%;background:#65d9d0;box-shadow:0 0 12px #65d9d0;display:inline-block}
+.jarvis-messages{display:flex;flex-direction:column;gap:12px;max-height:390px;overflow:auto;padding:16px 2px;margin:12px 0}
+.jarvis-message{max-width:min(88%,760px);padding:13px 15px;border:1px solid #8eaaff25;border-radius:16px;background:linear-gradient(130deg,#17294a,#111c36);overflow-wrap:anywhere}
+.jarvis-message.user{align-self:flex-end;background:linear-gradient(130deg,#28376a,#26305a);border-color:#9b91ff55}
+.jarvis-message strong{display:block;color:#83edf2;font-size:10px;letter-spacing:.12em;margin-bottom:5px}
+.jarvis-message.user strong{color:#d4c8ff}
+.jarvis-message p{margin:0;color:#e5ebfa;font-size:13px;white-space:pre-wrap;line-height:1.65}
+.jarvis-sources{margin:9px 0 0;padding-left:18px;font-size:11px}
+.jarvis-sources a{color:#83e7e8;overflow-wrap:anywhere}
+.jarvis-compose{display:flex;gap:10px;align-items:flex-end}
+.jarvis-compose textarea{flex:1;min-width:0;resize:vertical;min-height:54px;max-height:160px;padding:13px 14px;border-radius:14px;border:1px solid #90a9ff30;background:#080f25;color:var(--text);font:inherit;outline:none}
+.jarvis-compose textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #6feaff18}
+.jarvis-status{color:var(--muted);font-size:10px;margin:9px 2px 0}
+.jarvis-message.pending p{color:#a5b2ce;font-style:italic}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:560px){.jarvis-online{font-size:8px;padding:6px 8px}.jarvis-compose{align-items:stretch;flex-direction:column}.jarvis-compose .button{width:100%;padding:13px}.jarvis-message{max-width:96%}}

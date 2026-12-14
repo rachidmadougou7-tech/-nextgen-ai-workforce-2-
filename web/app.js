@@ -1,6 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
-import { openSoftwareEngineerWorkspace } from "./agent-workspace.js";
+import { openAgentWorkspace } from "./agent-workspace.js";
+import { captureAgentError } from "./agent-diagnostics.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
@@ -8,6 +9,20 @@ let currentUser = null;
 let projects = [];
 let activeProjectId = null;
 let signUpMode = false;
+
+const AGENTS = [
+  {id:"workforce_manager",name:"Workforce Manager",specialty:"Coordination & planification",description:"Découpe les demandes en missions, organise les spécialistes et suit les validations.",missions:"Répartition des tâches, coordination inter-agents, priorités et suivi.",model:1,accent:0x55e7ff},
+  {id:"software_engineer",name:"Software Engineer",specialty:"Développement logiciel",description:"Conçoit, programme, intègre les API et corrige les problèmes techniques.",missions:"Applications web, code, API, base de données, débogage et maintenance.",model:2,accent:0x4ee5ff},
+  {id:"web_researcher",name:"Web Researcher",specialty:"Recherche web & sources",description:"Recherche des informations actuelles, compare les sources et prépare des synthèses.",missions:"Recherche Internet, vérification des sources, comparatifs et veille.",model:3,accent:0xa58bff},
+  {id:"three_d_architect",name:"3D Architect",specialty:"Architecture & environnements 3D",description:"Prépare les espaces, plans, bâtiments, scènes et spécifications 3D.",missions:"NOVA CITY, architecture, modélisation, environnements et assets 3D.",model:1,accent:0x55e7ff},
+  {id:"quality_assurance",name:"Quality Assurance",specialty:"Tests & contrôle qualité",description:"Vérifie les livrables, repère les défauts et établit les critères d'acceptation.",missions:"Tests, audits, contrôle qualité, sécurité de base et validation.",model:2,accent:0x9dffbd},
+  {id:"knowledge_manager",name:"Knowledge Manager",specialty:"Documentation & mémoire projet",description:"Organise les décisions, documents, références et comptes rendus.",missions:"Documentation, fiches projet, historique, décisions et rapports.",model:3,accent:0xffc77b}
+];
+function agentModelUrl(agent){
+  const file=agent.model===1?"imageto3d-textured-model.glb":agent.model===2?"imageto3d-textured-model 2.glb":"imageto3d-textured-model 3.glb";
+  return new URL("./assets/agents/"+encodeURIComponent(file),import.meta.url).href;
+}
+
 
 function toast(message) {
   const el = $("toast");
@@ -52,49 +67,61 @@ async function ensurePilotProject() {
 
 async function loadDashboard() {
   showDashboard();
-  const [{ data: projectRows, error: projectError }, { data: agents, error: agentError }] = await Promise.all([
-    supabase.from("projects").select("id,name,slug,description,status,created_at").order("created_at", { ascending: true }),
-    supabase.from("agent_catalog").select("id,display_name,description,specialty").order("display_name")
-  ]);
+  const { data: projectRows, error: projectError } = await supabase.from("projects")
+    .select("id,name,slug,description,status,created_at").order("created_at", { ascending: true });
   if (projectError) throw projectError;
-  if (agentError) throw agentError;
   projects = projectRows ?? [];
   if (!projects.length) await ensurePilotProject();
   if (!activeProjectId || !projects.some((p) => p.id === activeProjectId)) activeProjectId = projects[0]?.id ?? null;
 
   $("project-count").textContent = String(projects.length);
-  $("agent-count").textContent = String(agents?.length ?? 0);
-  $("project-list").innerHTML = projects.map((p) => `
-    <button class="project-item ${p.id === activeProjectId ? "active" : ""}" data-project="${p.id}" type="button">
-      <span><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.description || "Espace de travail")}</small></span>
-      <span class="tag">${escapeHtml(p.status)}</span>
-    </button>`).join("");
-  $("agent-list").innerHTML = (agents ?? []).map((agent) => {
-    const isPilot = /software[ _-]?engineer/i.test([agent.id, agent.display_name, agent.specialty].filter(Boolean).join(" "));
-    return isPilot
-      ? `<button class="agent-item agent-card-button" data-agent-pilot="software-engineer" type="button" aria-label="Ouvrir le bureau 3D Software Engineer">
-          <span class="agent-icon">${escapeHtml(agent.display_name.slice(0,1))}</span>
-          <span><strong>${escapeHtml(agent.display_name)}</strong><small>${escapeHtml(agent.description)}</small><span class="agent-open-hint">OUVRIR LE BUREAU 3D PILOTE ↗</span></span>
-          <span class="agent-state">APERÇU</span></button>`
-      : `<div class="agent-item"><span class="agent-icon">${escapeHtml(agent.display_name.slice(0,1))}</span>
-          <span><strong>${escapeHtml(agent.display_name)}</strong><small>${escapeHtml(agent.description)}</small></span>
-          <span class="agent-state">RÔLE PRÉVU</span></div>`;
-  }).join("");
-  document.querySelector("[data-agent-pilot='software-engineer']")?.addEventListener("click", () => {
-    openSoftwareEngineerWorkspace({
-      modelUrl: new URL("./assets/agents/imageto3d-textured-model.glb", import.meta.url).href,
+  $("agent-count").textContent = String(AGENTS.length);
+  $("project-list").innerHTML = projects.map((p) =>
+    '<button class="project-item '+(p.id===activeProjectId?'active':'')+'" data-project="'+p.id+'" type="button">'+
+    '<span><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.description||"Espace de travail")+'</small></span>'+
+    '<span class="tag">'+escapeHtml(p.status||"active")+'</span></button>'
+  ).join("");
+  $("agent-list").innerHTML = AGENTS.map((agent,index) =>
+    '<button class="agent-item agent-card-button" data-agent-id="'+agent.id+'" type="button" aria-label="Ouvrir l’espace '+escapeHtml(agent.name)+'">'+
+    '<span class="agent-icon">'+(index+1)+'</span><span class="agent-card-copy"><strong>'+escapeHtml(agent.name)+'</strong>'+
+    '<small>'+escapeHtml(agent.specialty)+'</small><span class="agent-open-hint">OUVRIR L’ESPACE 3D ↗</span></span><span class="agent-state">APERÇU</span></button>'
+  ).join("");
+
+  document.querySelectorAll("[data-agent-id]").forEach((button) => button.addEventListener("click", () => {
+    const agent = AGENTS.find((item) => item.id === button.dataset.agentId);
+    if (!agent) return;
+    openAgentWorkspace({
+      ...agent,
+      indexLabel: "SPÉCIALISTE "+String(AGENTS.indexOf(agent)+1).padStart(2,"0"),
+      modelUrl: agentModelUrl(agent),
+      onSendMessage: async ({ message, history }) => {
+        if (agent.id !== "software_engineer") {
+          throw new Error("Le moteur IA de ce spécialiste n'est pas encore connecté.");
+        }
+        try {
+          const { data, error } = await supabase.functions.invoke("specialist-chat", {
+            body: { agent_id: agent.id, project_id: activeProjectId, message, history }
+          });
+          if (error) throw error;
+          if (!data?.reply) throw new Error(data?.error || "Le spécialiste n'a pas renvoyé de réponse.");
+          return data.reply;
+        } catch (error) {
+          await captureAgentError({ agentId: agent.id, projectId: activeProjectId, stage: "inference", provider: "gemini", error });
+          throw error;
+        }
+      },
       onPrepareMission: () => {
         $("agent-workspace-dialog").close();
         if (!projects.length) { toast("Créez d'abord un projet."); return; }
         $("mission-project").value = activeProjectId;
-        $("mission-title").value = "Mission Software Engineer";
-        $("mission-objective").value = "Spécialiste demandé : Software Engineer.\n\nDécrivez ici le travail à préparer. Attention : l'affectation directe et l'exécution autonome de cet agent ne sont pas encore connectées.";
+        $("mission-title").value = "Mission — "+agent.name;
+        $("mission-objective").value = "Spécialiste souhaité : "+agent.name+" ("+agent.id+").\n\nObjectif : décrivez ici le résultat attendu.\n\nNote : l'affectation directe à cet agent et son moteur IA spécialisé restent à connecter.";
         $("mission-dialog").showModal();
-        toast("Formulaire général prérempli ; l'agent n'exécutera pas encore cette mission.");
       }
     });
-  });
-  $("mission-project").innerHTML = projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+  }));
+
+  $("mission-project").innerHTML = projects.map((p) => '<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");
   $("mission-project").value = activeProjectId;
   await loadMissions();
   document.querySelectorAll("[data-project]").forEach((button) => button.addEventListener("click", async () => {

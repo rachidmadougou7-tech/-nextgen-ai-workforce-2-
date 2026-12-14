@@ -1,186 +1,121 @@
-const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-const LOADER_CDN = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { captureAgentError } from "./agent-diagnostics.js";
 
-let sceneState = null;
+const THREE_CDN="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+const LOADER_CDN="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let THREE,state=null,frame=0,observer=null,loadToken=0,activeAgent=null,demoWork=false,conversationHistory=[];
 
-function material(color, metalness = 0.35, roughness = 0.42) {
-  return new THREE.MeshStandardMaterial({ color, metalness, roughness });
+function fallbackRobot(T){
+ const root=new T.Group(),shell=new T.MeshStandardMaterial({color:0xdce8f2,metalness:.68,roughness:.3}),dark=new T.MeshStandardMaterial({color:0x17243a,metalness:.5,roughness:.3}),cyan=new T.MeshStandardMaterial({color:0x32e7ff,emissive:0x087c9b,emissiveIntensity:1.6});
+ const body=new T.Mesh(new T.SphereGeometry(.36,20,16),shell);body.position.y=1.05;body.scale.set(1,1.08,.72);root.add(body);
+ const head=new T.Mesh(new T.SphereGeometry(.4,22,18),shell);head.position.y=1.68;head.scale.set(1,.92,.78);root.add(head);
+ const visor=new T.Mesh(new T.BoxGeometry(.56,.18,.1),dark);visor.position.set(0,1.68,.29);root.add(visor);
+ [-.14,.14].forEach(x=>{const eye=new T.Mesh(new T.SphereGeometry(.055,12,10),cyan);eye.position.set(x,1.69,.35);root.add(eye);});
+ const arms=[];[-1,1].forEach(side=>{const pivot=new T.Group();pivot.position.set(side*.42,1.27,0);root.add(pivot);const upper=new T.Mesh(new T.CapsuleGeometry(.085,.36,4,8),shell);upper.position.y=-.22;upper.rotation.z=side*.14;pivot.add(upper);const hand=new T.Mesh(new T.SphereGeometry(.12,12,10),dark);hand.position.y=-.48;pivot.add(hand);arms.push(pivot);});
+ [-1,1].forEach(side=>{const leg=new T.Mesh(new T.CapsuleGeometry(.09,.3,4,8),shell);leg.position.set(side*.16,.34,0);root.add(leg);const foot=new T.Mesh(new T.BoxGeometry(.23,.12,.32),dark);foot.position.set(side*.16,.1,.07);root.add(foot);});
+ root.userData.arms=arms;root.userData.procedural=true;return root;
 }
-
-function makeFallbackRobot(THREE) {
-  const robot = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xdce8f2, metalness: 0.72, roughness: 0.28 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x17243a, metalness: 0.5, roughness: 0.3 });
-  const cyan = new THREE.MeshStandardMaterial({ color: 0x32e7ff, emissive: 0x087c9b, emissiveIntensity: 1.6 });
-  const sphere = (w, h, d, mat, y, x = 0) => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), mat);
-    mesh.scale.set(w, h, d); mesh.position.set(x, y, 0); mesh.castShadow = true; robot.add(mesh); return mesh;
-  };
-  const box = (w, h, d, mat, x, y, z = 0) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    mesh.position.set(x, y, z); mesh.castShadow = true; robot.add(mesh); return mesh;
-  };
-  sphere(0.42, 0.48, 0.3, white, 1.65);
-  box(0.55, 0.18, 0.12, dark, 0, 1.68, 0.255);
-  sphere(0.055, 0.07, 0.025, cyan, 1.69, -0.13).position.z = 0.33;
-  sphere(0.055, 0.07, 0.025, cyan, 1.69, 0.13).position.z = 0.33;
-  sphere(0.35, 0.38, 0.24, white, 1.05);
-  box(0.18, 0.12, 0.04, cyan, 0, 1.08, 0.22);
-  const armL = new THREE.Group(); armL.position.set(-0.42, 1.28, 0); robot.add(armL);
-  const armR = new THREE.Group(); armR.position.set(0.42, 1.28, 0); robot.add(armR);
-  [armL, armR].forEach((arm, index) => {
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.38, 4, 8), white);
-    upper.position.y = -0.25; upper.rotation.z = index ? -0.16 : 0.16; arm.add(upper);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), dark);
-    hand.position.y = -0.52; arm.add(hand);
-  });
-  box(0.18, 0.42, 0.2, white, -0.16, 0.35);
-  box(0.18, 0.42, 0.2, white, 0.16, 0.35);
-  const footL = box(0.24, 0.12, 0.34, dark, -0.16, 0.08, 0.06);
-  const footR = box(0.24, 0.12, 0.34, dark, 0.16, 0.08, 0.06);
-  robot.userData.armL = armL; robot.userData.armR = armR;
-  robot.userData.footL = footL; robot.userData.footR = footR;
-  return robot;
+function createScene(canvas){
+ const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x071225);scene.fog=new T.Fog(0x071225,8,18);
+ const camera=new T.PerspectiveCamera(36,1,.1,60);camera.position.set(4.1,3.1,7.2);camera.lookAt(0,1.15,0);
+ const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;
+ scene.add(new T.HemisphereLight(0x9bdcff,0x11172b,2.1));const key=new T.DirectionalLight(0x79eaff,2.1);key.position.set(3,6,4);scene.add(key);
+ const fill=new T.PointLight(0x815dff,13,10);fill.position.set(-3,2.5,-2);scene.add(fill);
+ const floor=new T.Mesh(new T.PlaneGeometry(18,18),new T.MeshStandardMaterial({color:0x0d1b32,metalness:.32,roughness:.72}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
+ const grid=new T.GridHelper(14,28,0x1b8ca7,0x18314d);grid.position.y=.005;scene.add(grid);
+ const deskMat=new T.MeshStandardMaterial({color:0x152946,metalness:.62,roughness:.32}),desk=new T.Mesh(new T.BoxGeometry(3.1,.13,1.25),deskMat);desk.position.set(0,.95,-.25);scene.add(desk);
+ [-1.25,1.25].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.1,.92,.1),deskMat);leg.position.set(x,.46,-.25);scene.add(leg);});
+ const monitorMat=new T.MeshStandardMaterial({color:0x06101f,emissive:0x073b59,emissiveIntensity:.7,metalness:.35});
+ [-.78,.78].forEach((x,i)=>{const screen=new T.Mesh(new T.BoxGeometry(1.05,.7,.07),monitorMat);screen.position.set(x,1.72,-.66);scene.add(screen);const display=new T.Mesh(new T.PlaneGeometry(.91,.56),new T.MeshBasicMaterial({color:i===0?0x23c8e8:0x9b7cff}));display.position.set(x,1.72,-.615);scene.add(display);const stand=new T.Mesh(new T.BoxGeometry(.08,.28,.08),deskMat);stand.position.set(x,1.28,-.66);scene.add(stand);});
+ const keyboard=new T.Mesh(new T.BoxGeometry(.85,.035,.28),new T.MeshStandardMaterial({color:0x263b5d,emissive:0x092a44}));keyboard.position.set(0,1.05,.08);scene.add(keyboard);
+ const chairMat=new T.MeshStandardMaterial({color:0x1d3150,metalness:.4}),seat=new T.Mesh(new T.BoxGeometry(.8,.14,.72),chairMat);seat.position.set(0,.62,1.12);scene.add(seat);const back=new T.Mesh(new T.BoxGeometry(.8,.9,.12),chairMat);back.position.set(0,1.08,1.42);scene.add(back);
+ const robot=fallbackRobot(T);robot.position.set(0,0,1.05);robot.scale.setScalar(.83);scene.add(robot);
+ const ring=new T.Mesh(new T.TorusGeometry(.65,.018,8,64),new T.MeshBasicMaterial({color:0x35dfff}));ring.rotation.x=Math.PI/2;ring.position.set(0,.04,1.05);scene.add(ring);
+ const resize=()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
+ observer=new ResizeObserver(resize);observer.observe(canvas);resize();return{scene,camera,renderer,robot,ring,clock:new T.Clock(),started:performance.now(),mixer:null};
 }
-
-function addDeskScene(THREE, canvas) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x071225);
-  scene.fog = new THREE.Fog(0x071225, 8, 17);
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
-  camera.position.set(4.2, 3.2, 7.2);
-  camera.lookAt(0, 1.1, 0);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.shadowMap.enabled = false;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  scene.add(new THREE.HemisphereLight(0x9bdcff, 0x11172b, 2.1));
-  const key = new THREE.DirectionalLight(0x79eaff, 2.2); key.position.set(3, 6, 4); scene.add(key);
-  const violet = new THREE.PointLight(0x815dff, 16, 9); violet.position.set(-3, 2.5, -2); scene.add(violet);
-
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x0d1b32, metalness: 0.35, roughness: 0.7 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; scene.add(floor);
-  const grid = new THREE.GridHelper(14, 28, 0x1b8ca7, 0x18314d); grid.position.y = 0.005; scene.add(grid);
-
-  const deskMat = new THREE.MeshStandardMaterial({ color: 0x152946, metalness: 0.65, roughness: 0.3 });
-  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.13, 1.25), deskMat); deskTop.position.set(0, 0.95, -0.25); scene.add(deskTop);
-  for (const x of [-1.25, 1.25]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.92, 0.1), deskMat); leg.position.set(x, 0.46, -0.25); scene.add(leg);
-  }
-  const monitorMat = new THREE.MeshStandardMaterial({ color: 0x06101f, emissive: 0x073b59, emissiveIntensity: 0.7, metalness: 0.35 });
-  for (const x of [-0.78, 0.78]) {
-    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.7, 0.07), monitorMat); screen.position.set(x, 1.72, -0.66); scene.add(screen);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.91, 0.56), new THREE.MeshBasicMaterial({ color: x < 0 ? 0x23c8e8 : 0x9b7cff }));
-    glow.position.set(x, 1.72, -0.615); scene.add(glow);
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.08), deskMat); stand.position.set(x, 1.28, -0.66); scene.add(stand);
-  }
-  const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.035, 0.28), new THREE.MeshStandardMaterial({ color: 0x263b5d, emissive: 0x092a44 }));
-  keyboard.position.set(0, 1.05, 0.08); scene.add(keyboard);
-
-  const chair = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.14, 0.72), new THREE.MeshStandardMaterial({ color: 0x1d3150, metalness: 0.4 }));
-  chair.position.set(0, 0.62, 1.12); scene.add(chair);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, 0.12), chair.material); back.position.set(0, 1.08, 1.42); scene.add(back);
-
-  const robot = makeFallbackRobot(THREE); robot.position.set(0, 0, 1.05); robot.scale.setScalar(0.83); scene.add(robot);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.018, 8, 64), new THREE.MeshBasicMaterial({ color: 0x35dfff }));
-  ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.04, 1.05); scene.add(ring);
-
-  const resize = () => {
-    const width = Math.max(canvas.clientWidth, 1);
-    const height = Math.max(canvas.clientHeight, 1);
-    camera.aspect = width / height; camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-  };
-  const observer = new ResizeObserver(resize); observer.observe(canvas); resize();
-  return { scene, camera, renderer, robot, ring, observer, start: performance.now() };
+function setBubble(message,mood="neutral"){const bubble=document.querySelector("[data-agent-bubble]");if(bubble){bubble.textContent=message;bubble.dataset.mood=mood;}}
+function addChatLine(who,message){
+ const list=document.querySelector("[data-chat-list]");if(!list)return;
+ const empty=list.querySelector(".agent-chat-empty");if(empty)empty.remove();
+ const line=document.createElement("div");line.className="agent-chat-line "+(who==="user"?"is-user":"is-bot");
+ const label=document.createElement("strong");label.textContent=who==="user"?"VOUS":(activeAgent?.name||"AGENT");
+ const body=document.createElement("p");body.textContent=message;line.append(label,body);list.append(line);list.scrollTop=list.scrollHeight;
 }
-
-async function tryLoadGlb(state, modelUrl) {
-  if (!modelUrl) return;
-  try {
-    const [{ GLTFLoader }] = await Promise.all([import(LOADER_CDN)]);
-    const loader = new GLTFLoader();
-    loader.load(modelUrl, (gltf) => {
-      if (!sceneState || sceneState !== state) return;
-      state.scene.remove(state.robot);
-      state.robot = gltf.scene;
-      // Normalize imported GLB dimensions and origin so different exports fit the pilot scene.
-      const bounds = new THREE.Box3().setFromObject(state.robot);
-      const size = bounds.getSize(new THREE.Vector3());
-      const center = bounds.getCenter(new THREE.Vector3());
-      const largestSide = Math.max(size.x, size.y, size.z) || 1;
-      const scale = 1.75 / largestSide;
-      state.robot.scale.setScalar(scale);
-      state.robot.position.set(-center.x * scale, -bounds.min.y * scale, 1.05 - center.z * scale);
-      state.scene.add(state.robot);
-      state.mixer = gltf.animations.length ? new THREE.AnimationMixer(state.robot) : null;
-      if (state.mixer) gltf.animations.forEach((clip) => state.mixer.clipAction(clip).play());
-      const note = document.querySelector("[data-model-note]");
-      if (note) note.textContent = "Modèle GLB chargé. Aperçu visuel du Software Engineer.";
-    }, undefined, () => {
-      const note = document.querySelector("[data-model-note]");
-      if (note) note.textContent = "Modèle GLB indisponible : personnage de démonstration affiché.";
-    });
-  } catch {
-    const note = document.querySelector("[data-model-note]");
-    if (note) note.textContent = "Visualisation GLB non chargée : personnage de démonstration affiché.";
-  }
+async function loadModel(url,token){
+ if(!url||!state)return;
+ try{
+  const {GLTFLoader}=await import(LOADER_CDN);new GLTFLoader().load(url,gltf=>{
+   if(!state||token!==loadToken||!document.getElementById("agent-workspace-dialog")?.open)return;
+   state.scene.remove(state.robot);state.robot=gltf.scene;
+   const bounds=new THREE.Box3().setFromObject(state.robot),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+   const scale=1.75/(Math.max(size.x,size.y,size.z)||1);state.robot.scale.setScalar(scale);
+   state.robot.position.set(-center.x*scale,-bounds.min.y*scale,1.05-center.z*scale);state.robot.userData.baseY=state.robot.position.y;state.scene.add(state.robot);
+   state.mixer=gltf.animations.length?new THREE.AnimationMixer(state.robot):null;
+   if(state.mixer)gltf.animations.forEach(clip=>state.mixer.clipAction(clip).play());
+   const note=document.querySelector("[data-model-note]");if(note)note.textContent=gltf.animations.length?"Modèle chargé avec animations intégrées.":"Modèle chargé ; gestes avancés absents de ce GLB, animation d'ambiance utilisée.";
+  },undefined,()=>{const note=document.querySelector("[data-model-note]");if(note)note.textContent="GLB indisponible : robot de démonstration affiché.";});
+ }catch(error){void captureAgentError({agentId:activeAgent?.id||"unknown",stage:"glb_load",provider:"gltf",error});const note=document.querySelector("[data-model-note]");if(note)note.textContent="Chargement 3D impossible : robot de démonstration affiché.";}
 }
-
-let THREE;
-export async function openSoftwareEngineerWorkspace({ modelUrl = "", onPrepareMission = () => {} } = {}) {
-  const dialog = document.getElementById("agent-workspace-dialog");
-  if (!dialog) return;
-  dialog.showModal();
-  const canvas = dialog.querySelector("canvas");
-  const note = dialog.querySelector("[data-model-note]");
-  if (!sceneState) {
-    try {
-      THREE = await import(THREE_CDN);
-      const state = addDeskScene(THREE, canvas);
-      sceneState = state;
-      await tryLoadGlb(state, modelUrl);
-      const render = (time) => {
-        if (!sceneState || !dialog.open) return;
-        const elapsed = (time - state.start) / 1000;
-        if (!reducedMotion) {
-          state.robot.rotation.y = Math.sin(elapsed * 0.35) * 0.08;
-          if (state.robot.userData.armL) {
-            state.robot.userData.armL.rotation.z = Math.sin(elapsed * 2.2) * 0.22;
-            state.robot.userData.armR.rotation.z = -0.12 + Math.sin(elapsed * 2.2 + 1) * 0.2;
-          }
-          state.ring.rotation.z = elapsed * 0.24;
-        }
-        state.mixer?.update(1 / 60);
-        state.renderer.render(state.scene, state.camera);
-        state.frame = requestAnimationFrame(render);
-      };
-      render(performance.now());
-      dialog.addEventListener("close", () => {
-        if (state.frame) cancelAnimationFrame(state.frame);
-      }, { once: true });
-    } catch (error) {
-      note.textContent = "La scène 3D n'a pas pu démarrer sur cet appareil. L'espace de mission reste accessible.";
-      canvas.classList.add("scene-fallback");
-      console.warn("Three.js workspace unavailable:", error);
-    }
-  } else {
-    const state = sceneState;
-    const render = (time) => {
-      if (!sceneState || !dialog.open) return;
-      if (!reducedMotion) {
-        state.robot.rotation.y = Math.sin(time / 3000) * 0.08;
-        if (state.robot.userData.armL) state.robot.userData.armL.rotation.z = Math.sin(time / 450) * 0.2;
-        state.ring.rotation.z += 0.003;
-      }
-      state.mixer?.update(1 / 60);
-      state.renderer.render(state.scene, state.camera);
-      state.frame = requestAnimationFrame(render);
-    };
-    render(performance.now());
-    dialog.addEventListener("close", () => { if (state.frame) cancelAnimationFrame(state.frame); }, { once: true });
-  }
-  dialog.querySelector("[data-prepare-mission]")?.addEventListener("click", () => onPrepareMission(), { once: true });
+function stopRender(){if(frame)cancelAnimationFrame(frame);frame=0;}
+function renderLoop(){
+ if(!state||!document.getElementById("agent-workspace-dialog")?.open)return;
+ const elapsed=(performance.now()-state.started)/1000;
+ if(!reducedMotion){
+  state.ring.rotation.z+=.0025;
+  if(state.robot.userData.procedural){state.robot.position.y=.015+Math.sin(elapsed*1.5)*.025;state.robot.rotation.y=Math.sin(elapsed*.45)*.07;(state.robot.userData.arms||[]).forEach((arm,i)=>arm.rotation.z=demoWork?Math.sin(elapsed*5+i)*.42:Math.sin(elapsed*1.4+i)*.09);}
+  else{state.robot.rotation.y=Math.sin(elapsed*.35)*.055;state.robot.position.y=(state.robot.userData.baseY||0)+(demoWork?Math.sin(elapsed*4)*.025:Math.sin(elapsed*1.3)*.012);}
+ }
+ state.mixer?.update(state.clock.getDelta());state.renderer.render(state.scene,state.camera);frame=requestAnimationFrame(renderLoop);
+}
+export async function openAgentWorkspace(agent){
+ const dialog=document.getElementById("agent-workspace-dialog");if(!dialog)return;
+ activeAgent=agent;demoWork=false;conversationHistory=[];loadToken++;const token=loadToken;
+ dialog.querySelector("[data-agent-name]").textContent=agent.name;
+ dialog.querySelector("[data-agent-index]").textContent=agent.indexLabel;
+ dialog.querySelector("[data-agent-specialty]").textContent=agent.specialty;
+ dialog.querySelector("[data-agent-description]").textContent=agent.description;
+ dialog.querySelector("[data-agent-missions]").textContent=agent.missions;
+ const aiConnected=agent.id==="software_engineer"&&typeof agent.onSendMessage==="function";
+ dialog.querySelector("[data-agent-status]").textContent=aiConnected?"IA CONNECTÉE — GEMINI · MODE PILOTE":"MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
+ dialog.querySelector("[data-chat-list]").innerHTML=aiConnected?'<p class="agent-chat-empty">Software Engineer est connecté à Gemini. Décrivez votre besoin technique pour commencer.</p>':'<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue reste en démonstration tant que son moteur IA n’est pas connecté.</p>';
+ const chatInput=dialog.querySelector("[data-chat-input]");
+ chatInput.placeholder=aiConnected?"Décrivez le code ou le problème à analyser…":"Dialogue de démonstration";
+ dialog.querySelector("[data-model-note]").textContent="Préparation du bureau 3D…";
+ dialog.querySelector("[data-work-toggle]").textContent="Lancer l'animation de travail";
+ setBubble("Je suis prêt à recevoir une mission.","neutral");dialog.showModal();
+ try{
+  if(!THREE)THREE=await import(THREE_CDN);
+  if(!state)state=createScene(dialog.querySelector("canvas"));
+  else{stopRender();state.scene.remove(state.robot);state.robot=fallbackRobot(THREE);state.robot.position.set(0,0,1.05);state.robot.scale.setScalar(.83);state.scene.add(state.robot);state.mixer=null;state.started=performance.now();}
+  if(observer)observer.disconnect();
+  const canvas=dialog.querySelector("canvas");
+  observer=new ResizeObserver(()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);});
+  observer.observe(canvas);
+  state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
+ }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});dialog.querySelector("[data-model-note]").textContent="WebGL/Three.js indisponible sur cet appareil. Le panneau reste accessible.";console.warn("3D workspace unavailable",error);}
+ dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
+ dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";setBubble(demoWork?"Animation visuelle de démonstration : aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
+ dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
+  event.preventDefault();
+  const form=dialog.querySelector("[data-chat-form]"),input=dialog.querySelector("[data-chat-input]"),send=form.querySelector("button[type='submit']"),value=input.value.trim();
+  if(!value||send.disabled)return;
+  addChatLine("user",value);input.value="";
+  if(!aiConnected){addChatLine("bot","Ce spécialiste est encore en démonstration. Son moteur IA sera connecté dans une prochaine étape.");setBubble("Message reçu. Mon moteur spécialisé n'est pas encore connecté.","thinking");return;}
+  const history=conversationHistory.slice(-10);
+  conversationHistory.push({role:"user",text:value});
+  send.disabled=true;send.textContent="…";input.disabled=true;
+  setBubble("J'analyse ta demande technique avec Gemini…","thinking");
+  try{
+   const reply=await agent.onSendMessage({message:value,history});
+   conversationHistory.push({role:"model",text:reply});
+   addChatLine("bot",reply);setBubble("Analyse terminée. Je peux poursuivre avec tes précisions.","positive");
+  }catch(error){
+   conversationHistory.pop();
+   const message=error?.message||"Connexion au moteur IA impossible.";
+   addChatLine("bot","Erreur de connexion : "+message);
+   setBubble("Je n'ai pas pu joindre le moteur IA. Réessaie dans un instant.","warning");
+  }finally{send.disabled=false;send.textContent="➤";input.disabled=false;input.focus();}
+ };
+ dialog.addEventListener("close",()=>{stopRender();if(observer){observer.disconnect();observer=null;}},{once:true});
 }

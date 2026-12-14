@@ -7,6 +7,11 @@
  */
 
 export const SPECIALISTS = Object.freeze({
+  workforce_manager: {
+    id: "workforce_manager",
+    name: "Workforce Manager",
+    description: "Mission planning, specialist coordination, approvals and progress tracking."
+  },
   software_engineer: {
     id: "software_engineer",
     name: "Software Engineer",
@@ -35,6 +40,7 @@ export const SPECIALISTS = Object.freeze({
 });
 
 const MATCHERS = [
+  ["workforce_manager", /\b(coordinate|coordination|orchestrate|orchestration|planifier|planification|répartir|répartition|coordonner|gestion d'équipe)\b/i],
   ["web_researcher", /\b(research|researcher|web|internet|source|sources|news|compare|comparison|rechercher|recherche|internet|actualité|actualités|sources|comparaison)\b/i],
   ["three_d_architect", /\b(3d|three.?dimensional|architecture|architect|city|ville|building|tower|district|environment|level design|nova city|nova tower|modélisation|bâtiment|quartier)\b/i],
   ["software_engineer", /\b(code|coding|software|app|application|api|backend|frontend|database|bug|build|implement|develop|program|site|website|développer|développement|programmer|application|base de données)\b/i],
