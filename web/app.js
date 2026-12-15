@@ -247,30 +247,7 @@ $("signout").addEventListener("click", async () => {
 });
 
 $("browser-run-test")?.addEventListener("click", async () => {
-  const button = $("browser-run-test");
-  const status = $("browser-run-status");
-  if (!button || !status) return;
-  button.disabled = true;
-  button.textContent = "Test en cours…";
-  status.textContent = "Connexion à Cloudflare Browser Run…";
-  try {
-    const { data, error } = await supabase.functions.invoke("browser-run-test", { body: {} });
-    if (error) throw error;
-    if (data?.status !== "success") throw new Error(data?.message || data?.error || "Le test du navigateur a échoué.");
-    const elapsed = data.browser_time_ms ? " · " + data.browser_time_ms + " ms de navigateur" : "";
-    status.textContent = "Réussi · " + (data.page_title || "Page chargée") + elapsed;
-    button.textContent = "Test réussi";
-    button.disabled = true;
-    toast("Browser Run fonctionne : example.com a été ouvert en lecture seule.");
-  } catch (error) {
-    status.textContent = error?.message || "Test impossible. Vérifiez les secrets Cloudflare et le quota.";
-    button.textContent = "Réessayer le test";
-    button.disabled = false;
-    toast(status.textContent);
-  }
-});
-
-$("new-project").addEventListener("click", () => $("project-dialog").showModal());
+  const button =$("new-project").addEventListener("click", () => $("project-dialog").showModal());
 $("project-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = $("project-name").value.trim();
