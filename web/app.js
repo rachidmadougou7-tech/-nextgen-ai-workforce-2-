@@ -94,7 +94,6 @@ async function loadDashboard() {
       ...agent,
       indexLabel: "SPÉCIALISTE "+String(AGENTS.indexOf(agent)+1).padStart(2,"0"),
       modelUrl: agentModelUrl(agent),
-      onSendMessage: async ({ message, history }) => {
       aiLabel: agent.id === "web_researcher" ? "GEMINI + TAVILY" : "GEMINI",
       onSendMessage: async ({ message, history }) => {
         try {
@@ -109,7 +108,6 @@ async function loadDashboard() {
           throw error;
         }
       },
-
       onPrepareMission: () => {
         $("agent-workspace-dialog").close();
         if (!projects.length) { toast("Créez d'abord un projet."); return; }
