@@ -115,8 +115,9 @@ export async function openAgentWorkspace(agent){
  setBubble("Je suis prêt à recevoir une mission.","neutral");dialog.showModal();
  try{
   if(!THREE)THREE=await import(THREE_CDN);
-  if(state){state.renderer.dispose();state=null;}\n  state=createScene(dialog.querySelector("canvas"),agent);
-  else{stopRender();state.scene.remove(state.robot);state.robot=fallbackRobot(THREE);state.robot.position.set(0,0,1.05);state.robot.scale.setScalar(.83);state.scene.add(state.robot);state.mixer=null;state.started=performance.now();}
+  stopRender();
+  if(state?.renderer)state.renderer.dispose();
+  state=createScene(dialog.querySelector("canvas"),agent);
   if(observer)observer.disconnect();
   const canvas=dialog.querySelector("canvas");
   observer=new ResizeObserver(()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);});
