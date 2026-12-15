@@ -68,6 +68,25 @@
         </form>
         <p id="jarvis-status" class="jarvis-status">Limite prévue : 20 demandes gratuites par jour et par compte. Aucun basculement payant automatique.</p>
       </section>
+      <section class="panel browser-usage-panel" aria-labelledby="browser-run-title">
+        <div class="section-heading">
+          <div><span class="eyebrow">RESSOURCES NAVIGATEUR</span><h2 id="browser-run-title">Cloudflare Browser Run</h2><p class="browser-usage-note">Compteur unique pour le compte Cloudflare et les six spécialistes.</p></div>
+          <span class="tag">Budget partagé</span>
+        </div>
+        <div class="browser-usage-grid">
+          <div><strong id="browser-run-used">--:--</strong><small>Consommé aujourd’hui</small></div>
+          <div><strong id="browser-run-remaining">--:--</strong><small>Budget interne restant</small></div>
+          <div><strong id="browser-run-count">—</strong><small>Sessions enregistrées</small></div>
+        </div>
+        <div class="browser-usage-track" role="progressbar" aria-label="Consommation du budget interne Browser Run" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="browser-run-progress"></span>
+        </div>
+        <div class="browser-usage-footer">
+          <p id="browser-run-status" role="status">Chargement du compteur partagé…</p>
+          <button id="browser-run-test" class="button button-secondary" type="button" disabled>Tester le navigateur</button>
+        </div>
+        <p class="browser-usage-disclaimer">Le navigateur n’est pas encore utilisé par les agents dans leurs conversations. Ce bouton lance uniquement un test contrôlé sur example.com. Le budget interne de 9 minutes conserve une marge sur la limite quotidienne Cloudflare annoncée de 10 minutes.</p>
+      </section>
       <div class="stats-grid">
         <article class="stat-card"><span>Projets</span><strong id="project-count">0</strong><small>Espaces de travail</small></article>
         <article class="stat-card"><span>Missions</span><strong id="mission-count">0</strong><small>Enregistrées</small></article>
