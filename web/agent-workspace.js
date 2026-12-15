@@ -128,7 +128,7 @@ export async function openAgentWorkspace(agent){
   state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
  }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
- dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";setBubble(demoWork?"Animation visuelle de démonstration : aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
+ dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";dialog.querySelector(".agent-2d-fallback")?.classList.toggle("is-working",demoWork);setBubble(demoWork?"Animation visuelle : déplacement entre les deux écrans et simulation de saisie. Aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
  dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
   event.preventDefault();
   const form=dialog.querySelector("[data-chat-form]"),input=dialog.querySelector("[data-chat-input]"),send=form.querySelector("button[type='submit']"),value=input.value.trim();
