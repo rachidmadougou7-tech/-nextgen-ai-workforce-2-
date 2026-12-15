@@ -128,6 +128,24 @@
       <div class="campus-center-scene"><canvas aria-label="Centre 3D avec les six spécialistes"></canvas><div class="campus-center-labels"><span>CAFÉ</span><span>ESPACE DE RENCONTRE</span><span>PLACE CENTRALE</span></div></div>
       <p data-campus-note class="agent-scene-note">Les six spécialistes sont réunis dans leur espace de détente et de collaboration.</p>
       <div class="campus-agent-roster"><span>01 · Workforce Manager</span><span>02 · Software Engineer</span><span>03 · Web Researcher</span><span>04 · 3D Architect</span><span>05 · Quality Assurance</span><span>06 · Knowledge Manager</span></div>
+      <section class="campus-comms" aria-label="Communication du campus">
+        <div class="campus-comms-heading"><strong>CANAL DE COMMUNICATION</strong><span>ÉCHANGE DIRECT</span></div>
+        <div class="campus-comms-feed" data-campus-feed aria-live="polite"><p class="campus-comms-empty">Envoyez un message à un spécialiste ou ouvrez une discussion coordonnée avec toute l'équipe.</p></div>
+        <form class="campus-comms-form" data-campus-form>
+          <select data-campus-recipient aria-label="Destinataire">
+            <option value="all">Toute l'équipe — via JARVIS</option>
+            <option value="workforce_manager">Workforce Manager</option>
+            <option value="software_engineer">Software Engineer</option>
+            <option value="web_researcher">Web Researcher</option>
+            <option value="three_d_architect">3D Architect</option>
+            <option value="quality_assurance">Quality Assurance</option>
+            <option value="knowledge_manager">Knowledge Manager</option>
+          </select>
+          <input data-campus-message maxlength="1200" placeholder="Écrire un message au campus…" aria-label="Message au campus" required>
+          <button type="submit">Envoyer</button>
+        </form>
+        <p class="campus-comms-note" data-campus-comms-note>Les réponses passent par les moteurs IA connectés. Les échanges de groupe sont coordonnés par JARVIS.</p>
+      </section>
     </div>
   </dialog>
 
