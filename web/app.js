@@ -52,8 +52,9 @@ function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function formatBrowserTime(milliseconds) {
-  const totalSeconds = Math.max(0, Math.ceil(Number(milliseconds || 0) / 1000));
+function formatBrowserTime(milliseconds, roundUp = true) {
+  const rawSeconds = Math.max(0, Number(milliseconds || 0) / 1000);
+  const totalSeconds = roundUp ? Math.ceil(rawSeconds) : Math.floor(rawSeconds);
   return Math.floor(totalSeconds / 60) + ":" + String(totalSeconds % 60).padStart(2, "0");
 }
 
@@ -84,7 +85,7 @@ async function loadBrowserRunUsage() {
   const remainingMs = Math.max(0, budgetMs - usedMs);
   const percent = Math.min(100, Math.round((usedMs / budgetMs) * 100));
   used.textContent = formatBrowserTime(usedMs);
-  remaining.textContent = formatBrowserTime(remainingMs);
+  remaining.textContent = formatBrowserTime(remainingMs, false);
   runs.textContent = String(data.runs_today || 0);
   bar.style.width = percent + "%";
   bar.parentElement?.setAttribute("aria-valuenow", String(percent));
