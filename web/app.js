@@ -123,6 +123,7 @@ async function loadDashboard() {
   $("mission-project").innerHTML = projects.map((p) => '<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");
   $("mission-project").value = activeProjectId;
   await loadMissions();
+  await loadArtifacts();
   document.querySelectorAll("[data-project]").forEach((button) => button.addEventListener("click", async () => {
     activeProjectId = button.dataset.project;
     $("mission-project").value = activeProjectId;
@@ -149,6 +150,16 @@ async function loadMissions() {
       <small>${mission.agent_tasks?.length ?? 0} tâche(s) · ${new Date(mission.created_at).toLocaleDateString("fr-FR")}</small></div>
       <span class="tag ${mission.status === "awaiting_approval" ? "pending" : ""}">${escapeHtml(statusLabel(mission.status))}</span>
     </article>`).join("");
+}
+
+async function loadArtifacts() {
+  if (!activeProjectId || !$("artifact-list")) return;
+  const { data, error } = await supabase.from("artifacts")
+    .select("id,title,artifact_type,metadata,created_at")
+    .eq("project_id", activeProjectId).order("created_at", { ascending: false }).limit(30);
+  if (error) { $("artifact-list").innerHTML = '<p class="empty-state">Laboratoire indisponible pour le moment.</p>'; return; }
+  if (!data?.length) { $("artifact-list").innerHTML = '<p class="empty-state">Les livrables des missions apparaîtront ici.</p>'; return; }
+  $("artifact-list").innerHTML = data.map((item) => '<article class="mission-item"><div><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(String(item.metadata?.output || "Résultat enregistré").slice(0,240))+'</p><small>'+escapeHtml(item.artifact_type)+' · '+new Date(item.created_at).toLocaleString("fr-FR")+'</small></div></article>').join("");
 }
 
 async function handleAuth() {
