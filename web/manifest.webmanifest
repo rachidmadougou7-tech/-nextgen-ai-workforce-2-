@@ -1,0 +1,19 @@
+{
+  "name": "NEXTGEN AI WORKFORCE",
+  "short_name": "NEXTGEN",
+  "description": "Votre espace de travail IA multi-agents.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1224",
+  "theme_color": "#111a31",
+  "icons": [
+    {
+      "src": "/icons/nextgen-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
