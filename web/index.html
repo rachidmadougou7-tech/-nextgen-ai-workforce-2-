@@ -79,6 +79,7 @@
           <div id="project-list" class="project-list"></div>
         </section>
         <section class="panel agents-panel">
+          <div class="section-heading"><div><span class="eyebrow">ESPACE COMMUN</span><h2>Campus des spécialistes</h2></div><button id="open-campus-center" class="button button-secondary" type="button">Entrer dans le centre de vie</button></div>
           <div class="section-heading"><div><span class="eyebrow">ÉQUIPE</span><h2>Agents spécialisés</h2></div></div>
           <div id="agent-list" class="agent-list"></div>
         </section>
@@ -119,6 +120,14 @@
         </section>
         <div class="agent-workspace-actions"><button class="button button-secondary" type="button" data-work-toggle>Lancer l'animation de travail</button><button class="button button-primary" type="button" data-prepare-agent-mission>Préparer une mission</button><p class="fine-print">L'animation est une simulation visuelle. Elle ne signifie pas que l'agent travaille réellement.</p></div>
       </aside>
+    </div>
+  </dialog>
+  <dialog id="campus-center-dialog" class="campus-center-dialog">
+    <div class="campus-center-shell">
+      <header><div><span class="eyebrow">NEXTGEN / CAMPUS</span><h2>Centre de vie des spécialistes</h2><p>Un espace commun distinct des six bureaux individuels.</p></div><button type="button" class="agent-workspace-close" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></header>
+      <div class="campus-center-scene"><canvas aria-label="Centre 3D avec les six spécialistes"></canvas><div class="campus-center-labels"><span>CAFÉ</span><span>ESPACE DE RENCONTRE</span><span>PLACE CENTRALE</span></div></div>
+      <p data-campus-note class="agent-scene-note">Les six spécialistes sont réunis dans leur espace de détente et de collaboration.</p>
+      <div class="campus-agent-roster"><span>01 · Workforce Manager</span><span>02 · Software Engineer</span><span>03 · Web Researcher</span><span>04 · 3D Architect</span><span>05 · Quality Assurance</span><span>06 · Knowledge Manager</span></div>
     </div>
   </dialog>
 
