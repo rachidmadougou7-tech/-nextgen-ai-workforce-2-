@@ -52,6 +52,31 @@ function createScene(canvas,agent){
  observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  return{scene,camera,renderer,robot,ring,clock:new T.Clock(),started:performance.now(),mixer:null,home:new T.Vector3(0,0,2.15),work:new T.Vector3(0,0,.05),accent};
 }
+function stopRender(){if(frame){cancelAnimationFrame(frame);frame=0;}}
+async function loadModel(url,token){
+ if(!url)return;
+ const {GLTFLoader}=await import(LOADER_CDN);
+ const loader=new GLTFLoader();
+ return new Promise((resolve,reject)=>{
+  loader.load(url,(gltf)=>{
+   if(token!==loadToken||!state){resolve();return;}
+   const model=gltf.scene;
+   model.scale.setScalar(.72);
+   model.position.copy(state.home);
+   model.traverse((node)=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}});
+   state.scene.remove(state.robot);
+   state.robot=model;
+   state.scene.add(model);
+   if(gltf.animations?.length){
+    state.mixer=new THREE.AnimationMixer(model);
+    gltf.animations.forEach((clip)=>state.mixer.clipAction(clip).play());
+   }
+   const note=document.querySelector("[data-model-note]");
+   if(note)note.textContent=gltf.animations?.length?"Modèle 3D chargé · animations du modèle actives.":"Modèle 3D chargé · déplacement et animation de posture activés.";
+   resolve();
+  },undefined,reject);
+ });
+}
 function renderLoop(){
  if(!state||!document.getElementById("agent-workspace-dialog")?.open)return;
  const elapsed=(performance.now()-state.started)/1000;
