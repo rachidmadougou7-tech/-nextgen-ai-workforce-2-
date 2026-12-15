@@ -52,6 +52,51 @@ function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
+function formatBrowserTime(milliseconds) {
+  const totalSeconds = Math.max(0, Math.ceil(Number(milliseconds || 0) / 1000));
+  return Math.floor(totalSeconds / 60) + ":" + String(totalSeconds % 60).padStart(2, "0");
+}
+
+async function loadBrowserRunUsage() {
+  const used = $("browser-run-used");
+  const remaining = $("browser-run-remaining");
+  const runs = $("browser-run-count");
+  const bar = $("browser-run-progress");
+  const status = $("browser-run-status");
+  const testButton = $("browser-run-test");
+  if (!used || !remaining || !runs || !bar || !status || !testButton) return;
+
+  testButton.disabled = true;
+  status.textContent = "Lecture du compteur partagé…";
+  const { data, error } = await supabase.rpc("get_browser_run_usage");
+  if (error || !data) {
+    used.textContent = "--:--";
+    remaining.textContent = "--:--";
+    runs.textContent = "—";
+    bar.style.width = "0%";
+    status.textContent = "Compteur indisponible. Le test reste désactivé par sécurité.";
+    status.classList.add("is-warning");
+    return;
+  }
+
+  const usedMs = Number(data.used_ms || 0);
+  const budgetMs = Number(data.internal_budget_ms || 540000);
+  const remainingMs = Math.max(0, budgetMs - usedMs);
+  const percent = Math.min(100, Math.round((usedMs / budgetMs) * 100));
+  used.textContent = formatBrowserTime(usedMs);
+  remaining.textContent = formatBrowserTime(remainingMs);
+  runs.textContent = String(data.runs_today || 0);
+  bar.style.width = percent + "%";
+  bar.setAttribute("aria-valuenow", String(percent));
+  testButton.disabled = data.blocked === true;
+  status.classList.toggle("is-warning", data.warning === true || data.blocked === true);
+  status.textContent = data.blocked
+    ? "Seuil interne atteint : nouveaux lancements bloqués jusqu’à minuit UTC."
+    : data.warning
+      ? "Alerte : 7 minutes consommées. Réserve réduite."
+      : "Budget interne : 9 minutes. Remise à zéro à minuit UTC. Mesures estimées signalées séparément.";
+}
+
 async function ensurePilotProject() {
   if (projects.length) return;
   const { data, error } = await supabase.from("projects").insert({
@@ -125,6 +170,7 @@ async function loadDashboard() {
   $("mission-project").value = activeProjectId;
   await loadMissions();
   await loadArtifacts();
+  await loadBrowserRunUsage();
   document.querySelectorAll("[data-project]").forEach((button) => button.addEventListener("click", async () => {
     activeProjectId = button.dataset.project;
     $("mission-project").value = activeProjectId;
@@ -218,6 +264,27 @@ $("auth-toggle").addEventListener("click", () => {
   $("auth-toggle").textContent = signUpMode ? "J'ai déjà un compte" : "Créer un compte";
   $("password").autocomplete = signUpMode ? "new-password" : "current-password";
   setMessage("");
+});
+
+
+$("browser-run-test")?.addEventListener("click", async () => {
+  const button = $("browser-run-test");
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  button.textContent = "Test en cours…";
+  $("browser-run-status").textContent = "Ouverture contrôlée de example.com…";
+  $("browser-run-status").classList.remove("is-warning");
+  try {
+    const { data, error } = await supabase.functions.invoke("browser-run-test", { body: {} });
+    if (error) throw error;
+    if (data?.status !== "success") throw new Error(data?.message || "Le test Browser Run a échoué.");
+    toast("Browser Run réussi : " + (data.page_title || "page chargée") + ".");
+  } catch (error) {
+    toast(error.message || "Test Browser Run indisponible.");
+  } finally {
+    button.textContent = "Tester le navigateur";
+    await loadBrowserRunUsage();
+  }
 });
 
 $("signout").addEventListener("click", async () => {
