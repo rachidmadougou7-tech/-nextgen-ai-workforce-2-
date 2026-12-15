@@ -120,3 +120,54 @@
 @keyframes fallback-wave{0%,75%,100%{transform:rotate(22deg)}85%,92%{transform:rotate(-25deg)}}
 @media(max-width:700px){.fallback-window{top:12%;height:30%}.fallback-desk{left:30%;right:8%;bottom:24%}.fallback-robot{left:8%;bottom:21%;width:25%;height:42%;}.fallback-monitor{padding:6px;gap:4px}.fallback-caption{bottom:10px}}
 @media(prefers-reduced-motion:reduce){.fallback-robot,.fallback-arm{animation:none!important}}
+
+
+/* Active work cycle: robot walks between the two monitors and types. */
+.agent-2d-fallback.is-working .fallback-robot{
+ left:8%;
+ animation:fallback-work-route 10s ease-in-out infinite;
+}
+.agent-2d-fallback.is-working .fallback-arm{
+ animation:fallback-type 0.34s ease-in-out infinite alternate;
+}
+.agent-2d-fallback.is-working .fallback-arm.arm-right{
+ animation-delay:.17s;
+}
+.agent-2d-fallback.is-working .fallback-leg.leg-left{
+ animation:fallback-step .42s ease-in-out infinite alternate;
+}
+.agent-2d-fallback.is-working .fallback-leg.leg-right{
+ animation:fallback-step .42s ease-in-out infinite alternate-reverse;
+}
+.agent-2d-fallback.is-working .fallback-head{
+ animation:fallback-look-screen 10s ease-in-out infinite;
+}
+@keyframes fallback-work-route{
+ 0%,5%{left:8%;transform:translateY(0)}
+ 13%{left:17%;transform:translateY(-5px)}
+ 25%{left:34%;transform:translateY(0)}
+ 32%,43%{left:37%;transform:translateY(0)}
+ 53%{left:51%;transform:translateY(-5px)}
+ 65%,76%{left:64%;transform:translateY(0)}
+ 87%{left:37%;transform:translateY(-5px)}
+ 96%,100%{left:8%;transform:translateY(0)}
+}
+@keyframes fallback-type{
+ from{transform:rotate(-32deg) translateY(0)}
+ to{transform:rotate(18deg) translateY(5px)}
+}
+@keyframes fallback-step{
+ from{transform:rotate(-18deg)}
+ to{transform:rotate(18deg)}
+}
+@keyframes fallback-look-screen{
+ 0%,30%{transform:translateX(-2px)}
+ 45%,78%{transform:translateX(2px)}
+ 90%,100%{transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .agent-2d-fallback.is-working .fallback-robot,
+ .agent-2d-fallback.is-working .fallback-arm,
+ .agent-2d-fallback.is-working .fallback-leg,
+ .agent-2d-fallback.is-working .fallback-head{animation:none!important}
+}
