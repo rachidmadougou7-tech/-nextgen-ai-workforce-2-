@@ -119,18 +119,30 @@ async function loadModel(url,token){
   loader.load(url,(gltf)=>{
    if(token!==loadToken||!state){resolve();return;}
    const model=gltf.scene;
-   model.scale.setScalar(.72);
-   model.position.copy(state.home);
+   // Normalize unknown GLB origins and dimensions so every imported bot stays
+   // inside the camera view and stands on the office floor.
+   const bounds=new THREE.Box3().setFromObject(model);
+   const size=new THREE.Vector3(),center=new THREE.Vector3();
+   bounds.getSize(size);bounds.getCenter(center);
+   if(!Number.isFinite(size.y)||size.y<0.001)throw new Error("Dimensions du modèle GLB invalides.");
+   const scale=1.7/size.y;
+   model.scale.setScalar(scale);
+   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
    model.traverse((node)=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}});
+   const botRoot=new THREE.Group();
+   botRoot.position.copy(state.home);
+   botRoot.add(model);
    state.scene.remove(state.robot);
-   state.robot=model;
-   state.scene.add(model);
+   state.robot=botRoot;
+   state.scene.add(botRoot);
    if(gltf.animations?.length){
     state.mixer=new THREE.AnimationMixer(model);
     gltf.animations.forEach((clip)=>state.mixer.clipAction(clip).play());
    }
    const note=document.querySelector("[data-model-note]");
-   if(note)note.textContent=gltf.animations?.length?"Modèle 3D chargé · animations du modèle actives.":"Modèle 3D chargé · déplacement et animation de posture activés.";
+   if(note)note.textContent=gltf.animations?.length
+    ? "Modèle GLB chargé · "+gltf.animations.length+" animation(s) intégrée(s), échelle ajustée."
+    : "Modèle GLB chargé · échelle ajustée, mouvement de posture actif.";
    resolve();
   },undefined,reject);
  });
@@ -203,7 +215,13 @@ export async function openAgentWorkspace(agent){
   if(state?.renderer)state.renderer.dispose();
   state=createScene(dialog.querySelector("canvas"),agent);
   state.ring.material.color.setHex(agent.accent);try{await loadModel(agent.modelUrl,token);}catch(modelError){console.warn("GLB indisponible : conservation du mini-bot procédural 3D.",modelError);const note=dialog.querySelector("[data-model-note]");if(note)note.textContent="Bureau 3D actif · mini-bot de secours affiché (modèle GLB indisponible).";}renderLoop();
- }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
+ }catch(error){
+  void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});
+  render2DFallback(dialog,agent);
+  const note=dialog.querySelector("[data-model-note]");
+  if(note)note.textContent="WebGL/Three.js indisponible : "+String(error?.message||"erreur inconnue").slice(0,120)+". Mode visuel compatible affiché.";
+  console.warn("3D workspace unavailable; 2D fallback enabled",error);
+ }
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
  dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";dialog.querySelector(".agent-2d-fallback")?.classList.toggle("is-working",demoWork);setBubble(demoWork?"Je rejoins mon poste et commence une séquence de travail visuelle.":"Je quitte mon poste et retourne dans mon espace de repos.","thinking")};
  dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
