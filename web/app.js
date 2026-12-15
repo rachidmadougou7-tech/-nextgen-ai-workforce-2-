@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
-import { openAgentWorkspace } from "./agent-workspace.js";
+import { openAgentWorkspace, openCampusCenter } from "./agent-workspace.js";
 import { captureAgentError } from "./agent-diagnostics.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -76,6 +76,7 @@ async function loadDashboard() {
 
   $("project-count").textContent = String(projects.length);
   $("agent-count").textContent = String(AGENTS.length);
+  $("open-campus-center")?.addEventListener("click", openCampusCenter);
   $("project-list").innerHTML = projects.map((p) =>
     '<button class="project-item '+(p.id===activeProjectId?'active':'')+'" data-project="'+p.id+'" type="button">'+
     '<span><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.description||"Espace de travail")+'</small></span>'+
