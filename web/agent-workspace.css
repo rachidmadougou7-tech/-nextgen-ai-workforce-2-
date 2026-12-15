@@ -171,3 +171,9 @@
  .agent-2d-fallback.is-working .fallback-leg,
  .agent-2d-fallback.is-working .fallback-head{animation:none!important}
 }
+
+.agent-workspace-dialog{border:2px solid #62e8ff99!important;box-shadow:0 0 0 1px #9defff22,0 24px 90px #000c,0 0 35px #39dfff20!important}
+.agent-scene-panel{background:linear-gradient(145deg,#091a30,#102944 60%,#101a32);border:1px solid #65ddff44;min-height:420px}
+.agent-scene-panel canvas{min-height:420px}
+.agent-workspace-shell{border:1px solid #6deaff33;border-radius:inherit}
+@media(max-width:700px){.agent-scene-panel{height:38dvh;min-height:280px;max-height:420px}.agent-scene-panel canvas{min-height:280px}}
