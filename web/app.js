@@ -259,20 +259,29 @@ $("mission-form").addEventListener("submit", async (event) => {
   };
   const submit = $("mission-form").querySelector('button[type="submit"]');
   submit.disabled = true;
+  let missionCreated = false;
   try {
     const { data, error } = await supabase.functions.invoke("workforce-api/missions", { body: payload });
     if (error) throw error;
-    if (data?.mission?.id && !data.requires_approval) {
+    missionCreated = Boolean(data?.mission?.id);
+    let executionFailed = false;
+    if (missionCreated && !data.requires_approval) {
       const execution = await supabase.functions.invoke("workforce-api/execute", { body: { mission_id: data.mission.id } });
       if (execution.error) throw execution.error;
+      executionFailed = execution.data?.status === "failed";
     }
     $("mission-dialog").close();
     $("mission-form").reset();
     await loadMissions();
     await loadArtifacts();
-    toast(data?.requires_approval ? "Mission enregistrée : approbation humaine requise avant exécution." : "Mission traitée. Consultez les livrables dans le Laboratoire central.");
+    toast(data?.requires_approval ? "Mission enregistrée : approbation humaine requise avant exécution." : executionFailed ? "Mission lancée, mais au moins une tâche a échoué. Consultez les statuts." : "Mission exécutée. Consultez les livrables dans le Laboratoire central.");
   } catch (error) {
-    toast("API de planification pas encore déployée ou indisponible. La mission n'a pas été envoyée.");
+    if (missionCreated) {
+      await loadMissions();
+      toast("Mission enregistrée, mais son exécution a rencontré une erreur : " + (error.message || "erreur inconnue"));
+    } else {
+      toast(error.message || "La mission n'a pas pu être enregistrée.");
+    }
   } finally {
     submit.disabled = false;
   }
