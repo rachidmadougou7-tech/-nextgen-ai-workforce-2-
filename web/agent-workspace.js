@@ -17,12 +17,26 @@ function fallbackRobot(T){
 }
 function createScene(canvas){
  const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x071225);scene.fog=new T.Fog(0x071225,8,18);
- const camera=new T.PerspectiveCamera(36,1,.1,60);camera.position.set(4.1,3.1,7.2);camera.lookAt(0,1.15,0);
+ const camera=new T.PerspectiveCamera(42,1,.1,90);camera.position.set(8.8,8.2,12.5);camera.lookAt(0,.55,0);
  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;
  scene.add(new T.HemisphereLight(0x9bdcff,0x11172b,2.1));const key=new T.DirectionalLight(0x79eaff,2.1);key.position.set(3,6,4);scene.add(key);
  const fill=new T.PointLight(0x815dff,13,10);fill.position.set(-3,2.5,-2);scene.add(fill);
  const floor=new T.Mesh(new T.PlaneGeometry(18,18),new T.MeshStandardMaterial({color:0x0d1b32,metalness:.32,roughness:.72}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
- const grid=new T.GridHelper(14,28,0x1b8ca7,0x18314d);grid.position.y=.005;scene.add(grid);
+ 
+ const grid=new T.GridHelper(18,36,0x1b8ca7,0x18314d);grid.position.y=.005;scene.add(grid);
+ // Lightweight campus layout: command hub, six specialist pods, collaboration and laboratory.
+ const zone=(x,z,w,d,color,glow=color)=>{const m=new T.Mesh(new T.BoxGeometry(w,.055,d),new T.MeshStandardMaterial({color,emissive:glow,emissiveIntensity:.22,roughness:.7}));m.position.set(x,.025,z);scene.add(m);return m;};
+ const structure=(x,z,w,h,d,color,glow)=>{const mat=new T.MeshStandardMaterial({color,metalness:.42,roughness:.38,emissive:glow,emissiveIntensity:.28});const b=new T.Mesh(new T.BoxGeometry(w,h,d),mat);b.position.set(x,h/2+.06,z);scene.add(b);const roof=new T.Mesh(new T.BoxGeometry(w+.12,.07,d+.12),new T.MeshStandardMaterial({color:glow,emissive:glow,emissiveIntensity:.65}));roof.position.set(x,h+.1,z);scene.add(roof);return b;};
+ const pod=(x,z,color)=>{zone(x,z,2.15,1.7,0x122b46,color);structure(x,z-.67,1.85,.16,.12,0x233d5c,color);const desk=new T.Mesh(new T.BoxGeometry(1.25,.09,.56),new T.MeshStandardMaterial({color:0x243b59,metalness:.45}));desk.position.set(x,.55,z);scene.add(desk);const screen=new T.Mesh(new T.BoxGeometry(.72,.48,.055),new T.MeshStandardMaterial({color:0x081323,emissive:color,emissiveIntensity:.8}));screen.position.set(x,.88,z-.23);scene.add(screen);const bot=fallbackRobot(T);bot.scale.setScalar(.34);bot.position.set(x-.48,0,z+.48);scene.add(bot);};
+ zone(0,0,18,18,0x0d1b32,0x12324c);
+ const colors=[0x42d9f4,0x8d7cff,0x65e6b0,0xffc879,0x63b7ff,0xf18bca];
+ [[-4.4,-3.7],[0,-4.7],[4.4,-3.7],[-4.4,3.7],[0,4.7],[4.4,3.7]].forEach((p,i)=>pod(p[0],p[1],colors[i]));
+ zone(0,0,3.5,2.5,0x193553,0x40c9e8);
+ structure(0,0,2.5,.34,1.5,0x23496b,0x4bdcf5);
+ for(let i=0;i<3;i++){structure(-6.1+i*.55,-.1,.34,1.5,.72,0x172c4a,0x38c8ff);for(let j=0;j<3;j++){const led=new T.Mesh(new T.SphereGeometry(.035,8,6),new T.MeshBasicMaterial({color:j===1?0x8c83ff:0x50e9c2}));led.position.set(-6.1+i*.55,.45+j*.28,.28);scene.add(led);}}
+ zone(0,-7.3,4.2,1.25,0x182c4c,0x8d7cff);
+ const plazaRing=new T.Mesh(new T.TorusGeometry(1.05,.035,8,48),new T.MeshBasicMaterial({color:0x50dff5}));plazaRing.rotation.x=Math.PI/2;plazaRing.position.set(0,.12,0);scene.add(plazaRing);
+
  const deskMat=new T.MeshStandardMaterial({color:0x152946,metalness:.62,roughness:.32}),desk=new T.Mesh(new T.BoxGeometry(3.1,.13,1.25),deskMat);desk.position.set(0,.95,-.25);scene.add(desk);
  [-1.25,1.25].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.1,.92,.1),deskMat);leg.position.set(x,.46,-.25);scene.add(leg);});
  const monitorMat=new T.MeshStandardMaterial({color:0x06101f,emissive:0x073b59,emissiveIntensity:.7,metalness:.35});
