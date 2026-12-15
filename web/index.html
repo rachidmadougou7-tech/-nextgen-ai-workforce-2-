@@ -87,7 +87,11 @@
         <div class="section-heading"><div><span class="eyebrow">EXÉCUTION</span><h2>Missions récentes</h2></div><button id="new-mission" class="button button-primary" type="button">+ Nouvelle mission</button></div>
         <div id="mission-list" class="mission-list"><p class="empty-state">Chargement des missions…</p></div>
       </section>
-      <p class="disclaimer">État actuel : le tableau de bord et la planification sont en cours de mise en service. Les agents ne sont pas encore connectés à des modèles IA et n'exécutent pas encore de tâches automatiquement.</p>
+      <section class="panel missions-panel laboratory-panel">
+        <div class="section-heading"><div><span class="eyebrow">PRODUCTION</span><h2>Laboratoire central</h2></div><span class="tag">Privé · projet actif</span></div>
+        <div id="artifact-list" class="mission-list"><p class="empty-state">Chargement des livrables…</p></div>
+      </section>
+      <p class="disclaimer">Les spécialistes répondent via Gemini et Web Researcher utilise Tavily. Les résultats des missions sont archivés dans le Laboratoire privé du projet. Les actions sensibles restent soumises à approbation.</p>
     </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
@@ -126,7 +130,7 @@
     <form id="mission-form" method="dialog" class="panel dialog-panel">
       <div class="section-heading"><h2>Nouvelle mission</h2><button class="icon-button" value="cancel" aria-label="Fermer">×</button></div>
       <label for="mission-project">Projet</label><select id="mission-project" required></select>
-      <label for="mission-title">Titre</label><input id="mission-title" required maxlength="180" placeholder="Ex. Concevoir le quartier central">
+      <input id="mission-agent" type="hidden" value=""><label for="mission-title">Titre</label><input id="mission-title" required maxlength="180" placeholder="Ex. Concevoir le quartier central">
       <label for="mission-objective">Objectif détaillé</label><textarea id="mission-objective" required rows="4" maxlength="10000" placeholder="Décrivez le résultat attendu…"></textarea>
       <label for="mission-priority">Priorité</label><select id="mission-priority"><option value="normal">Normale</option><option value="low">Basse</option><option value="high">Haute</option><option value="urgent">Urgente</option></select>
       <button class="button button-primary" type="submit">Planifier la mission</button>
