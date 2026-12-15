@@ -190,3 +190,18 @@
 .campus-agent-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .campus-agent-roster span{padding:9px;border:1px solid #85caff2b;border-radius:10px;background:#ffffff08;color:#c9ddf6;font-size:11px}
 @media(max-width:600px){.campus-center-shell{padding:12px}.campus-center-shell h2{font-size:17px}.campus-agent-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.campus-center-scene canvas{height:44dvh}}
+
+/* Campus communications panel */
+.campus-comms{margin-top:14px;padding:14px;border:1px solid #70eaff40;border-radius:16px;background:linear-gradient(145deg,#102642dd,#171b39dd);box-shadow:inset 0 1px 0 #ffffff12}
+.campus-comms-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#c9f6ff;font-size:10px;letter-spacing:.12em}
+.campus-comms-heading span{color:#83b9d6;font-size:8px}
+.campus-comms-feed{display:flex;flex-direction:column;gap:8px;max-height:190px;min-height:54px;overflow:auto;padding:10px 2px}
+.campus-comms-empty,.campus-comms-note{margin:0;color:#9fb4d0;font-size:10px;line-height:1.5}
+.campus-comms-line{max-width:92%;padding:9px 11px;border:1px solid #82c9e82b;border-radius:12px;background:#0a1b31;color:#d8ecff;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.campus-comms-line.is-user{align-self:flex-end;background:#26345c;border-color:#a5a0ff55}
+.campus-comms-line strong{display:block;margin-bottom:3px;color:#7ceaff;font-size:9px;letter-spacing:.08em}
+.campus-comms-form{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(0,1.5fr) auto;gap:7px}
+.campus-comms-form select,.campus-comms-form input{min-width:0;width:100%;border:1px solid #8bbdff38;border-radius:10px;background:#09172c;color:#eaf5ff;padding:10px;font-size:11px}
+.campus-comms-form button{border:0;border-radius:10px;padding:9px 13px;background:linear-gradient(110deg,#63e5dd,#a69aff);color:#10182c;font-size:11px;font-weight:800}
+.campus-comms-form button:disabled{opacity:.55}
+@media(max-width:600px){.campus-comms-form{grid-template-columns:1fr auto}.campus-comms-form select{grid-column:1/-1}.campus-comms-form input{grid-column:1}.campus-comms-form button{grid-column:2;grid-row:2}}
