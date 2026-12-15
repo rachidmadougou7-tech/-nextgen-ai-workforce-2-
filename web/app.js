@@ -76,7 +76,24 @@ async function loadDashboard() {
 
   $("project-count").textContent = String(projects.length);
   $("agent-count").textContent = String(AGENTS.length);
-  $("open-campus-center") && ($("open-campus-center").onclick = openCampusCenter);
+  $("open-campus-center") && ($("open-campus-center").onclick = () => openCampusCenter({
+    onSendMessage: async ({ agentId, message }) => {
+      if (agentId === "all") {
+        const { data, error } = await supabase.functions.invoke("jarvis-assistant", {
+          body: { message: "Depuis le campus NEXTGEN, organise une discussion coordonnée de l'équipe sur ce sujet : " + message + ". Distingue les contributions possibles des spécialistes et fournis une synthèse.", history: [] }
+        });
+        if (error) throw error;
+        if (!data?.reply) throw new Error(data?.error || "JARVIS n'a pas répondu.");
+        return data.reply;
+      }
+      const { data, error } = await supabase.functions.invoke("specialist-chat", {
+        body: { agent_id: agentId, project_id: activeProjectId, message, history: [] }
+      });
+      if (error) throw error;
+      if (!data?.reply) throw new Error(data?.error || "Le spécialiste n'a pas répondu.");
+      return data.reply;
+    }
+  }));
   $("project-list").innerHTML = projects.map((p) =>
     '<button class="project-item '+(p.id===activeProjectId?'active':'')+'" data-project="'+p.id+'" type="button">'+
     '<span><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.description||"Espace de travail")+'</small></span>'+
