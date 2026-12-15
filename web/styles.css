@@ -87,3 +87,20 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 @media(max-width:560px){.jarvis-online{font-size:8px;padding:6px 8px}.jarvis-compose{align-items:stretch;flex-direction:column}.jarvis-compose .button{width:100%;padding:13px}.jarvis-message{max-width:96%}}
 
 .lab-upload-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#ffffff06;margin:14px 0}.lab-upload-form label{width:100%;color:var(--muted);font-size:12px}.lab-upload-form input{flex:1;min-width:180px;max-width:100%;color:var(--muted);font-size:12px}.lab-upload-form button{white-space:nowrap}@media(max-width:560px){.lab-upload-form{align-items:stretch;flex-direction:column}.lab-upload-form input,.lab-upload-form button{width:100%}}
+
+
+/* Shared Cloudflare Browser Run quota */
+.browser-usage-panel{padding:20px;margin:18px 0 20px;border-radius:24px}
+.browser-usage-note{color:var(--muted);font-size:11px;margin:5px 0 0}
+.browser-usage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.browser-usage-grid>div{min-width:0;padding:14px;border:1px solid #8eaaff25;border-radius:14px;background:#101b34}
+.browser-usage-grid strong{display:block;font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;color:#8defff}
+.browser-usage-grid small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.browser-usage-track{height:9px;overflow:hidden;border-radius:99px;background:#080f25;border:1px solid #90a9ff30}
+.browser-usage-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5ce9e4,#8b9bff,#ff82d6);transition:width .25s ease}
+.browser-usage-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
+.browser-usage-footer p{margin:0;color:#9fe8df;font-size:11px}
+.browser-usage-footer p.is-warning{color:#ffd08a}
+.browser-usage-disclaimer{color:var(--muted);font-size:10px;line-height:1.55;margin:12px 0 0}
+#browser-run-test:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@media(max-width:560px){.browser-usage-panel{padding:15px}.browser-usage-grid{gap:7px}.browser-usage-grid>div{padding:10px 8px}.browser-usage-grid strong{font-size:22px}.browser-usage-grid small{font-size:9px}.browser-usage-footer{align-items:stretch;flex-direction:column}.browser-usage-footer .button{width:100%;padding:13px}}
