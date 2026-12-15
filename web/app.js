@@ -113,7 +113,8 @@ async function loadDashboard() {
         if (!projects.length) { toast("Créez d'abord un projet."); return; }
         $("mission-project").value = activeProjectId;
         $("mission-title").value = "Mission — "+agent.name;
-        $("mission-objective").value = "Spécialiste souhaité : "+agent.name+" ("+agent.id+").\n\nObjectif : décrivez ici le résultat attendu.\n\nNote : l'affectation directe à cet agent et son moteur IA spécialisé restent à connecter.";
+        $("mission-agent").value = agent.id;
+        $("mission-objective").value = "Objectif : décrivez ici le résultat attendu pour "+agent.name+".";
         $("mission-dialog").showModal();
       }
     });
@@ -234,13 +235,18 @@ $("mission-form").addEventListener("submit", async (event) => {
     project_id: $("mission-project").value,
     title: $("mission-title").value.trim(),
     objective: $("mission-objective").value.trim(),
-    priority: $("mission-priority").value
+    priority: $("mission-priority").value,
+    ...($("mission-agent")?.value ? { agent_id: $("mission-agent").value } : {})
   };
   const submit = $("mission-form").querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
     const { data, error } = await supabase.functions.invoke("workforce-api/missions", { body: payload });
     if (error) throw error;
+    if (data?.mission?.id && !data.requires_approval) {
+      const execution = await supabase.functions.invoke("workforce-api/execute", { body: { mission_id: data.mission.id } });
+      if (execution.error) throw execution.error;
+    }
     $("mission-dialog").close();
     $("mission-form").reset();
     await loadMissions();
