@@ -231,10 +231,12 @@ export async function openAgentWorkspace(agent){
 }
 
 let campusState=null,campusFrame=0,campusObserver=null;
-export async function openCampusCenter(){
+export async function openCampusCenter(options={}){
  const dialog=document.getElementById("campus-center-dialog"),canvas=dialog?.querySelector("canvas");
  if(!dialog||!canvas)return;
  dialog.showModal();
+ const commForm=dialog.querySelector("[data-campus-form]"),commInput=dialog.querySelector("[data-campus-message]"),commRecipient=dialog.querySelector("[data-campus-recipient]"),commFeed=dialog.querySelector("[data-campus-feed]"),commNote=dialog.querySelector("[data-campus-comms-note]");
+ if(commForm)commForm.onsubmit=async(event)=>{event.preventDefault();const message=commInput?.value.trim();if(!message)return;const addLine=(label,value,isUser=false)=>{commFeed?.querySelector(".campus-comms-empty")?.remove();const line=document.createElement("div");line.className="campus-comms-line"+(isUser?" is-user":"");const heading=document.createElement("strong");heading.textContent=label;const body=document.createElement("span");body.textContent=value;line.append(heading,body);commFeed?.append(line);if(commFeed)commFeed.scrollTop=commFeed.scrollHeight;};const agentId=commRecipient?.value||"all",recipient=commRecipient?.selectedOptions?.[0]?.textContent||"JARVIS";addLine("VOUS → "+recipient,message,true);commInput.value="";const send=commForm.querySelector("button[type=submit]");if(send){send.disabled=true;send.textContent="…";}if(commNote)commNote.textContent="Transmission du message…";try{if(typeof options.onSendMessage!=="function")throw new Error("Le canal de communication n'est pas encore connecté.");const reply=await options.onSendMessage({agentId,message});addLine(agentId==="all"?"JARVIS · SYNTHÈSE":"RÉPONSE · "+recipient,String(reply||"Aucune réponse reçue."));if(commNote)commNote.textContent="Réponse reçue. Vous pouvez poursuivre la conversation."; }catch(error){addLine("CANAL INDISPONIBLE",error?.message||"La communication a échoué.");if(commNote)commNote.textContent="Vérifiez la connexion au moteur IA puis réessayez.";}finally{if(send){send.disabled=false;send.textContent="Envoyer";}}};
  try{
   if(!THREE)THREE=await import(THREE_CDN);
   if(campusState){campusState.renderer.dispose();campusState=null;}
