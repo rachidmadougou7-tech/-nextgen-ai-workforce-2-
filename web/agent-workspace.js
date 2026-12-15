@@ -113,7 +113,7 @@ export async function openAgentWorkspace(agent){
  dialog.querySelector("[data-agent-status]").textContent=aiConnected?"IA CONNECTÉE — "+(agent.aiLabel||"GEMINI"):"MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
  dialog.querySelector("[data-chat-list]").innerHTML=aiConnected?'<p class="agent-chat-empty">Software Engineer est connecté à Gemini. Décrivez votre besoin technique pour commencer.</p>':'<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue reste en démonstration tant que son moteur IA n’est pas connecté.</p>';
  const chatInput=dialog.querySelector("[data-chat-input]");
- chatInput.placeholder=aiConnected?"Décrivez le code ou le problème à analyser…":"Dialogue de démonstration";
+ chatInput.placeholder=aiConnected?"Décrivez votre mission à "+agent.name+"…":"Dialogue de démonstration";
  dialog.querySelector("[data-model-note]").textContent="Préparation du bureau 3D…";
  dialog.querySelector("[data-work-toggle]").textContent="Lancer l'animation de travail";
  setBubble("Je suis prêt à recevoir une mission.","neutral");dialog.showModal();
