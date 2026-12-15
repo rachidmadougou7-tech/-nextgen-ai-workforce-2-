@@ -261,12 +261,22 @@ export async function openCampusCenter(){
   [[-8,2],[8,-3],[-8,-7],[8,7]].forEach(p=>tree(p[0],p[1]));
   const fountain=new T.Mesh(new T.CylinderGeometry(1.2,1.35,.25,24),mat(0x48758a,0x245d78));fountain.position.set(0,.12,0);scene.add(fountain);
   const water=new T.Mesh(new T.CylinderGeometry(.92,.92,.035,24),new T.MeshBasicMaterial({color:0x53cfe5,transparent:true,opacity:.75}));water.position.set(0,.27,0);scene.add(water);
+  // Human-scale campus furniture and landscape details.
+  const bench=(x,z,rotation=0)=>{const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;scene.add(group);const wood=mat(0x765f52),metal=mat(0x4b7185);const seat=new T.Mesh(new T.BoxGeometry(1.65,.12,.48),wood);seat.position.y=.48;group.add(seat);const back=new T.Mesh(new T.BoxGeometry(1.65,.58,.1),wood);back.position.set(0,.79,-.2);group.add(back);[-.58,.58].forEach(px=>{const leg=new T.Mesh(new T.BoxGeometry(.09,.48,.38),metal);leg.position.set(px,.24,0);group.add(leg);});};
+  bench(-6,1,.25);bench(6,2,-.25);bench(4,-6,Math.PI/2);
+  const lamp=(x,z)=>{const pole=new T.Mesh(new T.CylinderGeometry(.07,.1,3.1,8),mat(0x496b85));pole.position.set(x,1.55,z);scene.add(pole);const head=new T.Mesh(new T.BoxGeometry(.55,.16,.35),mat(0x8ceeff,0x55dfff));head.position.set(x,3.15,z);scene.add(head);const light=new T.PointLight(0x71dfff,1.5,6);light.position.set(x,2.95,z);scene.add(light);};
+  [[-8,-1],[8,1],[-1,8],[1,-8]].forEach(p=>lamp(p[0],p[1]));
+  const planter=(x,z)=>{const pot=new T.Mesh(new T.CylinderGeometry(.42,.5,.55,12),mat(0x536f78));pot.position.set(x,.28,z);scene.add(pot);for(let j=0;j<3;j++){const leaf=new T.Mesh(new T.SphereGeometry(.36,10,8),mat(0x32876c));leaf.position.set(x+(j-1)*.22,.78,z+(j%2)*.15);leaf.scale.set(.7,1.4,.7);scene.add(leaf);}};
+  [[-8,5],[8,-6],[-6,-8],[7,6]].forEach(p=>planter(p[0],p[1]));
+
   const colors=[0x55e7ff,0x4ee5ff,0xa58bff,0x55e7ff,0x9dffbd,0xffc77b];
   const names=["Workforce Manager","Software Engineer","Web Researcher","3D Architect","Quality Assurance","Knowledge Manager"];
+  const roster=[...dialog.querySelectorAll(".campus-agent-roster span")];
   const bots=names.map((name,i)=>{
    const bot=fallbackRobot(T);bot.scale.setScalar(.88);const angle=i*Math.PI/3;bot.position.set(Math.cos(angle)*3.5,0,Math.sin(angle)*3.5);scene.add(bot);
+   const tagCanvas=document.createElement("canvas");tagCanvas.width=512;tagCanvas.height=96;const tagCtx=tagCanvas.getContext("2d");tagCtx.fillStyle="#07172be8";tagCtx.strokeStyle="#6beaff";tagCtx.lineWidth=4;tagCtx.beginPath();tagCtx.roundRect(4,4,504,88,22);tagCtx.fill();tagCtx.stroke();tagCtx.font="bold 30px system-ui";tagCtx.textAlign="center";tagCtx.fillStyle="#eafaff";tagCtx.fillText(name,256,59);const tagTexture=new T.CanvasTexture(tagCanvas);tagTexture.colorSpace=T.SRGBColorSpace;const tag=new T.Sprite(new T.SpriteMaterial({map:tagTexture,transparent:true,depthWrite:false}));tag.scale.set(2.7,.52,1);tag.position.set(0,2.55,0);bot.add(tag);
    const halo=new T.Mesh(new T.TorusGeometry(.42,.018,6,24),new T.MeshBasicMaterial({color:colors[i]}));halo.rotation.x=Math.PI/2;halo.position.y=.035;bot.add(halo);
-   return {bot,name,home:new T.Vector3(Math.cos(angle)*3.5,0,Math.sin(angle)*3.5),target:new T.Vector3(Math.cos(angle+1.1)*3.5,0,Math.sin(angle+1.1)*3.5),offset:i*.9};
+   return {bot,name,index:i,rosterItem:roster[i],home:new T.Vector3(Math.cos(angle)*3.5,0,Math.sin(angle)*3.5),target:new T.Vector3(Math.cos(angle+1.1)*3.5,0,Math.sin(angle+1.1)*3.5),offset:i*.9};
   });
   const resize=()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   campusObserver=new ResizeObserver(resize);campusObserver.observe(canvas);resize();
@@ -274,10 +284,11 @@ export async function openCampusCenter(){
   const loop=()=>{
    if(!campusState||!dialog.open)return;
    const t=(performance.now()-campusState.started)/1000;
-   campusState.bots.forEach(({bot,home,target,offset})=>{
-    const phase=(t+offset)%36,walk=phase>5&&phase<15,visitCafe=phase>=15&&phase<23,meet=phase>=23&&phase<30;
+   campusState.bots.forEach(({bot,name,index,rosterItem,home,target,offset})=>{
+    const phase=(t+offset)%36,walk=phase>5&&phase<15,visitCafe=phase>=15&&phase<23,meet=phase>=23&&phase<30,returning=phase>=30;
     const cafeStop=new T.Vector3(-3.7,0,-2.7),meetingStop=new T.Vector3(1.8,0,2.2);
     const goal=visitCafe?cafeStop:meet?meetingStop:walk?target:home;bot.position.lerp(goal,.024);
+    if(rosterItem){const activity=visitCafe?"AU CAFÉ":meet?"EN DISCUSSION":walk?"EN DÉPLACEMENT":returning?"RETOUR AU BUREAU":"EN PAUSE";rosterItem.textContent=String(index+1).padStart(2,"0")+" · "+name+" — "+activity;}
     bot.position.y=.012+Math.sin(t*2+offset)*.018;
     bot.rotation.y=Math.atan2(goal.x-bot.position.x,goal.z-bot.position.z);
     (bot.userData.arms||[]).forEach((arm,j)=>arm.rotation.z=walk?Math.sin(t*7+offset+j)*.28:Math.sin(t+offset+j)*.08);
