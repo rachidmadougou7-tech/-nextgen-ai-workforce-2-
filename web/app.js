@@ -261,7 +261,8 @@ $("mission-form").addEventListener("submit", async (event) => {
     $("mission-dialog").close();
     $("mission-form").reset();
     await loadMissions();
-    toast(data?.message || "Mission planifiée.");
+    await loadArtifacts();
+    toast(data?.requires_approval ? "Mission enregistrée : approbation humaine requise avant exécution." : "Mission traitée. Consultez les livrables dans le Laboratoire central.");
   } catch (error) {
     toast("API de planification pas encore déployée ou indisponible. La mission n'a pas été envoyée.");
   } finally {
