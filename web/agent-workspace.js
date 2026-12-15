@@ -15,71 +15,52 @@ function fallbackRobot(T){
  [-1,1].forEach(side=>{const leg=new T.Mesh(new T.CapsuleGeometry(.09,.3,4,8),shell);leg.position.set(side*.16,.34,0);root.add(leg);const foot=new T.Mesh(new T.BoxGeometry(.23,.12,.32),dark);foot.position.set(side*.16,.1,.07);root.add(foot);});
  root.userData.arms=arms;root.userData.procedural=true;return root;
 }
-function createScene(canvas){
- const T=THREE,scene=new T.Scene();scene.userData.campusBots=[];scene.background=new T.Color(0x071225);scene.fog=new T.Fog(0x071225,8,18);
- const camera=new T.PerspectiveCamera(42,1,.1,90);camera.position.set(8.8,8.2,12.5);camera.lookAt(0,.55,0);
- const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;
- scene.add(new T.HemisphereLight(0x9bdcff,0x11172b,2.1));const key=new T.DirectionalLight(0x79eaff,2.1);key.position.set(3,6,4);scene.add(key);
- const fill=new T.PointLight(0x815dff,13,10);fill.position.set(-3,2.5,-2);scene.add(fill);
- const floor=new T.Mesh(new T.PlaneGeometry(18,18),new T.MeshStandardMaterial({color:0x0d1b32,metalness:.32,roughness:.72}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
- 
- const grid=new T.GridHelper(18,36,0x1b8ca7,0x18314d);grid.position.y=.005;scene.add(grid);
- // Lightweight campus layout: command hub, six specialist pods, collaboration and laboratory.
- const zone=(x,z,w,d,color,glow=color)=>{const m=new T.Mesh(new T.BoxGeometry(w,.055,d),new T.MeshStandardMaterial({color,emissive:glow,emissiveIntensity:.22,roughness:.7}));m.position.set(x,.025,z);scene.add(m);return m;};
- const structure=(x,z,w,h,d,color,glow)=>{const mat=new T.MeshStandardMaterial({color,metalness:.42,roughness:.38,emissive:glow,emissiveIntensity:.28});const b=new T.Mesh(new T.BoxGeometry(w,h,d),mat);b.position.set(x,h/2+.06,z);scene.add(b);const roof=new T.Mesh(new T.BoxGeometry(w+.12,.07,d+.12),new T.MeshStandardMaterial({color:glow,emissive:glow,emissiveIntensity:.65}));roof.position.set(x,h+.1,z);scene.add(roof);return b;};
- const pod=(x,z,color)=>{zone(x,z,2.15,1.7,0x122b46,color);structure(x,z-.67,1.85,.16,.12,0x233d5c,color);const desk=new T.Mesh(new T.BoxGeometry(1.25,.09,.56),new T.MeshStandardMaterial({color:0x243b59,metalness:.45}));desk.position.set(x,.55,z);scene.add(desk);const screen=new T.Mesh(new T.BoxGeometry(.72,.48,.055),new T.MeshStandardMaterial({color:0x081323,emissive:color,emissiveIntensity:.8}));screen.position.set(x,.88,z-.23);scene.add(screen);const bot=fallbackRobot(T);bot.scale.setScalar(.34);bot.position.set(x-.48,0,z+.48);scene.add(bot);scene.userData.campusBots.push(bot);};
- zone(0,0,18,18,0x0d1b32,0x12324c);
- const colors=[0x42d9f4,0x8d7cff,0x65e6b0,0xffc879,0x63b7ff,0xf18bca];
- [[-4.4,-3.7],[0,-4.7],[4.4,-3.7],[-4.4,3.7],[0,4.7],[4.4,3.7]].forEach((p,i)=>pod(p[0],p[1],colors[i]));
- zone(0,0,3.5,2.5,0x193553,0x40c9e8);
- structure(0,0,2.5,.34,1.5,0x23496b,0x4bdcf5);
- for(let i=0;i<3;i++){structure(-6.1+i*.55,-.1,.34,1.5,.72,0x172c4a,0x38c8ff);for(let j=0;j<3;j++){const led=new T.Mesh(new T.SphereGeometry(.035,8,6),new T.MeshBasicMaterial({color:j===1?0x8c83ff:0x50e9c2}));led.position.set(-6.1+i*.55,.45+j*.28,.28);scene.add(led);}}
- zone(0,-7.3,4.2,1.25,0x182c4c,0x8d7cff);
- const plazaRing=new T.Mesh(new T.TorusGeometry(1.05,.035,8,48),new T.MeshBasicMaterial({color:0x50dff5}));plazaRing.rotation.x=Math.PI/2;plazaRing.position.set(0,.12,0);scene.add(plazaRing);
-
- const deskMat=new T.MeshStandardMaterial({color:0x152946,metalness:.62,roughness:.32}),desk=new T.Mesh(new T.BoxGeometry(3.1,.13,1.25),deskMat);desk.position.set(0,.95,-.25);scene.add(desk);
- [-1.25,1.25].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.1,.92,.1),deskMat);leg.position.set(x,.46,-.25);scene.add(leg);});
- const monitorMat=new T.MeshStandardMaterial({color:0x06101f,emissive:0x073b59,emissiveIntensity:.7,metalness:.35});
- [-.78,.78].forEach((x,i)=>{const screen=new T.Mesh(new T.BoxGeometry(1.05,.7,.07),monitorMat);screen.position.set(x,1.72,-.66);scene.add(screen);const display=new T.Mesh(new T.PlaneGeometry(.91,.56),new T.MeshBasicMaterial({color:i===0?0x23c8e8:0x9b7cff}));display.position.set(x,1.72,-.615);scene.add(display);const stand=new T.Mesh(new T.BoxGeometry(.08,.28,.08),deskMat);stand.position.set(x,1.28,-.66);scene.add(stand);});
- const keyboard=new T.Mesh(new T.BoxGeometry(.85,.035,.28),new T.MeshStandardMaterial({color:0x263b5d,emissive:0x092a44}));keyboard.position.set(0,1.05,.08);scene.add(keyboard);
- const chairMat=new T.MeshStandardMaterial({color:0x1d3150,metalness:.4}),seat=new T.Mesh(new T.BoxGeometry(.8,.14,.72),chairMat);seat.position.set(0,.62,1.12);scene.add(seat);const back=new T.Mesh(new T.BoxGeometry(.8,.9,.12),chairMat);back.position.set(0,1.08,1.42);scene.add(back);
- const robot=fallbackRobot(T);robot.position.set(0,0,1.05);robot.scale.setScalar(.83);scene.add(robot);
- const ring=new T.Mesh(new T.TorusGeometry(.65,.018,8,64),new T.MeshBasicMaterial({color:0x35dfff}));ring.rotation.x=Math.PI/2;ring.position.set(0,.04,1.05);scene.add(ring);
+function createScene(canvas,agent){
+ const T=THREE,scene=new T.Scene(),accent=agent.accent||0x42d9f4;
+ scene.background=new T.Color(0x08172b);scene.fog=new T.Fog(0x08172b,13,28);
+ const camera=new T.PerspectiveCamera(39,1,.1,80);camera.position.set(7.4,6.1,9.4);camera.lookAt(0,1,0);
+ const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.2));renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;
+ scene.add(new T.HemisphereLight(0xb9e8ff,0x17233b,2.3));
+ const key=new T.DirectionalLight(0xc4eaff,2.2);key.position.set(3,8,5);scene.add(key);
+ const glow=new T.PointLight(accent,8,11);glow.position.set(-2,2.7,-2);scene.add(glow);
+ const mat=(color,emissive=0x000000,metalness=.2,roughness=.6)=>new T.MeshStandardMaterial({color,emissive,emissiveIntensity:emissive?0.35:0,metalness,roughness});
+ const floor=new T.Mesh(new T.BoxGeometry(8,.18,8),mat(0x142944));floor.position.y=-.12;scene.add(floor);
+ const wallMat=mat(0x1a3150,0x071a2d,.35);
+ const wall=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);scene.add(m);};
+ wall(8,2.7,.18,0,1.25,-4);wall(.18,2.7,8,-4,1.25,0);wall(.18,2.7,8,4,1.25,0);
+ const railMat=new T.MeshBasicMaterial({color:accent});
+ const rail=(w,d,x,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,.035,d),railMat);m.position.set(x,.015,z);scene.add(m);};
+ rail(8,.045,0,-4);rail(.045,8,-4,0);rail(.045,8,4,0);rail(8,.045,0,4);
+ const windowMesh=new T.Mesh(new T.PlaneGeometry(3.2,1.45),new T.MeshBasicMaterial({color:0x0c3551}));windowMesh.position.set(0,1.85,-3.89);scene.add(windowMesh);
+ const deskMat=mat(0x243d5d,accent,.55,.35),desk=new T.Mesh(new T.BoxGeometry(3.2,.14,1.25),deskMat);desk.position.set(0,.92,-1.55);scene.add(desk);
+ [-1.35,1.35].forEach(x=>{const leg=new T.Mesh(new T.BoxGeometry(.1,.9,.1),deskMat);leg.position.set(x,.43,-1.55);scene.add(leg);});
+ const screen=new T.Mesh(new T.BoxGeometry(1.35,.88,.09),mat(0x071323,accent,.25,.25));screen.position.set(0,1.62,-2.02);scene.add(screen);
+ const display=new T.Mesh(new T.PlaneGeometry(1.18,.69),new T.MeshBasicMaterial({color:accent}));display.position.set(0,1.62,-1.965);scene.add(display);
+ for(let i=0;i<5;i++){const line=new T.Mesh(new T.BoxGeometry(.78-(i%2)*.18,.025,.015),new T.MeshBasicMaterial({color:0xe6f8ff}));line.position.set(-.05,1.83-i*.12,-1.945);scene.add(line);}
+ const keyboard=new T.Mesh(new T.BoxGeometry(.95,.035,.28),mat(0x314a69));keyboard.position.set(0,1.02,-1.1);scene.add(keyboard);
+ const variants={workforce_manager:[-2.6,-1.9],software_engineer:[2.55,-2.1],web_researcher:[-2.65,1.2],three_d_architect:[2.65,1.1],quality_assurance:[-2.6,-1.9],knowledge_manager:[2.6,-1.8]};
+ const v=variants[agent.id]||variants.software_engineer,cabinet=new T.Mesh(new T.BoxGeometry(.75,1.35,.55),mat(0x203b5b,accent));cabinet.position.set(v[0],.72,v[1]);scene.add(cabinet);
+ for(let i=0;i<3;i++){const shelf=new T.Mesh(new T.BoxGeometry(.79,.045,.59),mat(0x385576));shelf.position.set(v[0],.38+i*.37,v[1]);scene.add(shelf);}
+ const pot=new T.Mesh(new T.CylinderGeometry(.18,.22,.32,10),mat(0x294b53));pot.position.set(-2.8,.16,2.8);scene.add(pot);
+ const plant=new T.Mesh(new T.SphereGeometry(.34,10,8),mat(0x287e75));plant.position.set(-2.8,.5,2.8);scene.add(plant);
+ const seat=new T.Mesh(new T.BoxGeometry(.82,.15,.75),mat(0x203958));seat.position.set(0,.58,.55);scene.add(seat);
+ const back=new T.Mesh(new T.BoxGeometry(.82,.78,.12),mat(0x203958));back.position.set(0,.98,.9);scene.add(back);
+ const robot=fallbackRobot(T);robot.position.set(0,0,2.15);robot.scale.setScalar(.72);scene.add(robot);
+ const ring=new T.Mesh(new T.TorusGeometry(.58,.022,8,48),new T.MeshBasicMaterial({color:accent}));ring.rotation.x=Math.PI/2;ring.position.set(0,.045,2.15);scene.add(ring);
  const resize=()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
- observer=new ResizeObserver(resize);observer.observe(canvas);resize();return{scene,camera,renderer,robot,ring,clock:new T.Clock(),started:performance.now(),mixer:null};
+ observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+ return{scene,camera,renderer,robot,ring,clock:new T.Clock(),started:performance.now(),mixer:null,home:new T.Vector3(0,0,2.15),work:new T.Vector3(0,0,.05),accent};
 }
-function setBubble(message,mood="neutral"){const bubble=document.querySelector("[data-agent-bubble]");if(bubble){bubble.textContent=message;bubble.dataset.mood=mood;}}
-function addChatLine(who,message){
- const list=document.querySelector("[data-chat-list]");if(!list)return;
- const empty=list.querySelector(".agent-chat-empty");if(empty)empty.remove();
- const line=document.createElement("div");line.className="agent-chat-line "+(who==="user"?"is-user":"is-bot");
- const label=document.createElement("strong");label.textContent=who==="user"?"VOUS":(activeAgent?.name||"AGENT");
- const body=document.createElement("p");body.textContent=message;line.append(label,body);list.append(line);list.scrollTop=list.scrollHeight;
-}
-async function loadModel(url,token){
- if(!url||!state)return;
- try{
-  const {GLTFLoader}=await import(LOADER_CDN);new GLTFLoader().load(url,gltf=>{
-   if(!state||token!==loadToken||!document.getElementById("agent-workspace-dialog")?.open)return;
-   state.scene.remove(state.robot);state.robot=gltf.scene;
-   const bounds=new THREE.Box3().setFromObject(state.robot),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-   const scale=1.75/(Math.max(size.x,size.y,size.z)||1);state.robot.scale.setScalar(scale);
-   state.robot.position.set(-center.x*scale,-bounds.min.y*scale,1.05-center.z*scale);state.robot.userData.baseY=state.robot.position.y;state.scene.add(state.robot);
-   state.mixer=gltf.animations.length?new THREE.AnimationMixer(state.robot):null;
-   if(state.mixer)gltf.animations.forEach(clip=>state.mixer.clipAction(clip).play());
-   const note=document.querySelector("[data-model-note]");if(note)note.textContent=gltf.animations.length?"Modèle chargé avec animations intégrées.":"Modèle chargé ; gestes avancés absents de ce GLB, animation d'ambiance utilisée.";
-  },undefined,()=>{const note=document.querySelector("[data-model-note]");if(note)note.textContent="GLB indisponible : robot de démonstration affiché.";});
- }catch(error){void captureAgentError({agentId:activeAgent?.id||"unknown",stage:"glb_load",provider:"gltf",error});const note=document.querySelector("[data-model-note]");if(note)note.textContent="Chargement 3D impossible : robot de démonstration affiché.";}
-}
-function stopRender(){if(frame)cancelAnimationFrame(frame);frame=0;}
 function renderLoop(){
  if(!state||!document.getElementById("agent-workspace-dialog")?.open)return;
  const elapsed=(performance.now()-state.started)/1000;
  if(!reducedMotion){
-  (state.scene.userData.campusBots||[]).forEach((bot,i)=>{bot.position.y=.008+Math.sin(elapsed*1.15+i*.8)*.018;bot.rotation.y=Math.sin(elapsed*.28+i)*.035;(bot.userData.arms||[]).forEach((arm,j)=>arm.rotation.z=Math.sin(elapsed*1.7+i+j)*.06);});
-  state.ring.rotation.z+=.0025;
-  if(state.robot.userData.procedural){state.robot.position.y=.015+Math.sin(elapsed*1.5)*.025;state.robot.rotation.y=Math.sin(elapsed*.45)*.07;(state.robot.userData.arms||[]).forEach((arm,i)=>arm.rotation.z=demoWork?Math.sin(elapsed*5+i)*.42:Math.sin(elapsed*1.4+i)*.09);}
-  else{state.robot.rotation.y=Math.sin(elapsed*.35)*.055;state.robot.position.y=(state.robot.userData.baseY||0)+(demoWork?Math.sin(elapsed*4)*.025:Math.sin(elapsed*1.3)*.012);}
+  state.robot.position.lerp(demoWork?state.work:state.home,.035);
+  state.ring.position.x=state.robot.position.x;state.ring.position.z=state.robot.position.z;state.ring.rotation.z+=.003;
+  state.robot.position.y=.012+Math.sin(elapsed*(demoWork?5:1.5))*(demoWork?.018:.025);
+  state.robot.rotation.y=Math.sin(elapsed*(demoWork?2.2:.45))*(demoWork?.12:.07);
+  (state.robot.userData.arms||[]).forEach((arm,i)=>arm.rotation.z=demoWork?Math.sin(elapsed*8+i)*.48:Math.sin(elapsed*1.4+i)*.09);
  }
  state.mixer?.update(state.clock.getDelta());state.renderer.render(state.scene,state.camera);frame=requestAnimationFrame(renderLoop);
 }
@@ -134,7 +115,7 @@ export async function openAgentWorkspace(agent){
  setBubble("Je suis prêt à recevoir une mission.","neutral");dialog.showModal();
  try{
   if(!THREE)THREE=await import(THREE_CDN);
-  if(!state)state=createScene(dialog.querySelector("canvas"));
+  if(state){state.renderer.dispose();state=null;}\n  state=createScene(dialog.querySelector("canvas"),agent);
   else{stopRender();state.scene.remove(state.robot);state.robot=fallbackRobot(THREE);state.robot.position.set(0,0,1.05);state.robot.scale.setScalar(.83);state.scene.add(state.robot);state.mixer=null;state.started=performance.now();}
   if(observer)observer.disconnect();
   const canvas=dialog.querySelector("canvas");
