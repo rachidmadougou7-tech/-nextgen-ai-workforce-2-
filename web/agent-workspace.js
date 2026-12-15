@@ -52,6 +52,22 @@ function createScene(canvas,agent){
  observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  return{scene,camera,renderer,robot,ring,clock:new T.Clock(),started:performance.now(),mixer:null,home:new T.Vector3(0,0,2.15),work:new T.Vector3(0,0,.05),accent};
 }
+function setBubble(message,mood="neutral"){
+ const bubble=document.querySelector("[data-agent-bubble]");
+ if(!bubble)return;
+ bubble.textContent=String(message||"");
+ bubble.dataset.mood=mood;
+}
+function addChatLine(role,message){
+ const list=document.querySelector("[data-chat-list]");
+ if(!list)return;
+ list.querySelector(".agent-chat-empty")?.remove();
+ const line=document.createElement("div");
+ line.className="agent-chat-line"+(role==="user"?" is-user":"");
+ const label=document.createElement("strong");label.textContent=role==="user"?"VOUS":activeAgent?.name||"SPÉCIALISTE";
+ const body=document.createElement("p");body.textContent=String(message||"");
+ line.append(label,body);list.append(line);list.scrollTop=list.scrollHeight;
+}
 function stopRender(){if(frame){cancelAnimationFrame(frame);frame=0;}}
 async function loadModel(url,token){
  if(!url)return;
@@ -150,7 +166,7 @@ export async function openAgentWorkspace(agent){
   state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
  }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
- dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";dialog.querySelector(".agent-2d-fallback")?.classList.toggle("is-working",demoWork);setBubble(demoWork?"Animation visuelle : déplacement entre les deux écrans et simulation de saisie. Aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
+ dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";dialog.querySelector(".agent-2d-fallback")?.classList.toggle("is-working",demoWork);setBubble(demoWork?"Je rejoins mon poste et commence une séquence de travail visuelle.":"Je quitte mon poste et retourne dans mon espace de repos.","thinking")};
  dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
   event.preventDefault();
   const form=dialog.querySelector("[data-chat-form]"),input=dialog.querySelector("[data-chat-input]"),send=form.querySelector("button[type='submit']"),value=input.value.trim();
