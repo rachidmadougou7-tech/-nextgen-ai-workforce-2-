@@ -155,13 +155,21 @@ async function loadMissions() {
 async function loadArtifacts() {
   if (!activeProjectId || !$("artifact-list")) return;
   const { data, error } = await supabase.from("artifacts")
-    .select("id,title,artifact_type,metadata,created_at")
+    .select("id,title,artifact_type,metadata,storage_path,created_at")
     .eq("project_id", activeProjectId).order("created_at", { ascending: false }).limit(30);
   if (error) { $("artifact-list").innerHTML = '<p class="empty-state">Laboratoire indisponible pour le moment.</p>'; return; }
-  if (!data?.length) { $("artifact-list").innerHTML = '<p class="empty-state">Les livrables des missions apparaîtront ici.</p>'; return; }
-  $("artifact-list").innerHTML = data.map((item) => '<article class="mission-item"><div><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(String(item.metadata?.output || "Résultat enregistré").slice(0,240))+'</p><small>'+escapeHtml(item.artifact_type)+' · '+new Date(item.created_at).toLocaleString("fr-FR")+'</small></div></article>').join("");
+  if (!data?.length) { $("artifact-list").innerHTML = '<p class="empty-state">Les livrables des missions et fichiers importés apparaîtront ici.</p>'; return; }
+  $("artifact-list").innerHTML = data.map((item) => '<article class="mission-item"><div><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(String(item.metadata?.output || item.metadata?.filename || "Résultat enregistré").slice(0,240))+'</p><small>'+escapeHtml(item.artifact_type)+' · '+new Date(item.created_at).toLocaleString("fr-FR")+'</small></div>'+(item.storage_path ? '<button class="button button-secondary" type="button" data-lab-download="'+escapeHtml(item.storage_path)+'">Télécharger</button>' : '')+'</article>').join("");
+  document.querySelectorAll("[data-lab-download]").forEach((button) => button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const { data: signed, error: signError } = await supabase.storage.from("laboratoire-central").createSignedUrl(button.dataset.labDownload, 60);
+      if (signError) throw signError;
+      window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
+    } catch (error) { toast(error.message || "Téléchargement impossible."); }
+    finally { button.disabled = false; }
+  }));
 }
-
 async function handleAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   currentUser = session?.user ?? null;
@@ -270,6 +278,35 @@ $("mission-form").addEventListener("submit", async (event) => {
   }
 });
 
+$("lab-upload-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const files = Array.from($("lab-files")?.files || []);
+  if (!files.length) { toast("Sélectionnez au moins un fichier."); return; }
+  if (!currentUser || !activeProjectId) { toast("Connectez-vous et sélectionnez un projet."); return; }
+  const button = $("lab-upload-form").querySelector('button[type="submit"]');
+  button.disabled = true; button.textContent = "Importation…";
+  let uploaded = 0;
+  try {
+    for (const file of files) {
+      if (file.size > 50 * 1024 * 1024) throw new Error(file.name + " dépasse la limite de 50 Mo.");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = currentUser.id + "/" + activeProjectId + "/" + Date.now() + "-" + safeName;
+      const { error: uploadError } = await supabase.storage.from("laboratoire-central").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (uploadError) throw uploadError;
+      const ext = safeName.split(".").pop().toLowerCase();
+      const type = ext === "glb" ? "model_3d" : ext === "pdf" ? "document" : ["png","jpg","jpeg"].includes(ext) ? "image" : ext === "zip" ? "archive" : ext === "md" || ext === "txt" ? "document" : "other";
+      const { error: rowError } = await supabase.from("artifacts").insert({ project_id: activeProjectId, created_by: currentUser.id, title: file.name, artifact_type: type, storage_path: path, metadata: { filename: file.name, size: file.size, mime_type: file.type || "application/octet-stream" } });
+      if (rowError) throw rowError;
+      uploaded++;
+    }
+    $("lab-files").value = "";
+    await loadArtifacts();
+    toast(uploaded + " fichier(s) ajouté(s) au Laboratoire privé.");
+  } catch (error) {
+    toast(error.message || "Importation interrompue.");
+    await loadArtifacts();
+  } finally { button.disabled = false; button.textContent = "Importer les fichiers"; }
+});
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user ?? null;
   if (currentUser) loadDashboard().catch((error) => toast(error.message));
