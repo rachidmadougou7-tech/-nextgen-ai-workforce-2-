@@ -87,7 +87,7 @@ async function loadBrowserRunUsage() {
   remaining.textContent = formatBrowserTime(remainingMs);
   runs.textContent = String(data.runs_today || 0);
   bar.style.width = percent + "%";
-  bar.setAttribute("aria-valuenow", String(percent));
+  bar.parentElement?.setAttribute("aria-valuenow", String(percent));
   testButton.disabled = data.blocked === true;
   status.classList.toggle("is-warning", data.warning === true || data.blocked === true);
   status.textContent = data.blocked
