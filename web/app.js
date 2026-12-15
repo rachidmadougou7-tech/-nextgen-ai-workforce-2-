@@ -76,7 +76,7 @@ async function loadDashboard() {
 
   $("project-count").textContent = String(projects.length);
   $("agent-count").textContent = String(AGENTS.length);
-  $("open-campus-center")?.addEventListener("click", openCampusCenter);
+  $("open-campus-center")?.addEventListener("click", openCampusCenter, { once: true });
   $("project-list").innerHTML = projects.map((p) =>
     '<button class="project-item '+(p.id===activeProjectId?'active':'')+'" data-project="'+p.id+'" type="button">'+
     '<span><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.description||"Espace de travail")+'</small></span>'+
