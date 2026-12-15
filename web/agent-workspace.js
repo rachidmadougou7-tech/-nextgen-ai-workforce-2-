@@ -42,6 +42,21 @@ function createScene(canvas,agent){
  const variants={workforce_manager:[-2.6,-1.9],software_engineer:[2.55,-2.1],web_researcher:[-2.65,1.2],three_d_architect:[2.65,1.1],quality_assurance:[-2.6,-1.9],knowledge_manager:[2.6,-1.8]};
  const v=variants[agent.id]||variants.software_engineer,cabinet=new T.Mesh(new T.BoxGeometry(.75,1.35,.55),mat(0x203b5b,accent));cabinet.position.set(v[0],.72,v[1]);scene.add(cabinet);
  for(let i=0;i<3;i++){const shelf=new T.Mesh(new T.BoxGeometry(.79,.045,.59),mat(0x385576));shelf.position.set(v[0],.38+i*.37,v[1]);scene.add(shelf);}
+ // Each private office receives a recognizable specialist-specific object.
+ if(agent.id==="workforce_manager"){
+  for(let i=0;i<3;i++){const card=new T.Mesh(new T.BoxGeometry(.42,.28,.045),mat(0x244b68,[0x55e7ff,0x9dffbd,0xffc77b][i]));card.position.set(-2.7+i*.48,1.8,-3.78);scene.add(card);}
+ }else if(agent.id==="software_engineer"){
+  const laptop=new T.Mesh(new T.BoxGeometry(.72,.045,.48),mat(0x304967,accent));laptop.position.set(1.9,1.05,-1.1);scene.add(laptop);
+ }else if(agent.id==="web_researcher"){
+  const globe=new T.Mesh(new T.SphereGeometry(.38,16,12),mat(0x285b7d,0x237fa5));globe.position.set(-2.6,1.2,1.3);scene.add(globe);
+  const orbit=new T.Mesh(new T.TorusGeometry(.5,.018,6,24),new T.MeshBasicMaterial({color:accent}));orbit.position.copy(globe.position);orbit.rotation.x=.7;scene.add(orbit);
+ }else if(agent.id==="three_d_architect"){
+  const wire=new T.Mesh(new T.BoxGeometry(.85,.85,.85),new T.MeshBasicMaterial({color:accent,wireframe:true}));wire.position.set(2.6,1.3,1.2);scene.add(wire);
+ }else if(agent.id==="quality_assurance"){
+  for(let i=0;i<4;i++){const testLed=new T.Mesh(new T.SphereGeometry(.075,8,6),new T.MeshBasicMaterial({color:i%2?0x9dffbd:0xffc879}));testLed.position.set(-2.8+(i%2)*.3,1.4-Math.floor(i/2)*.3,1.2);scene.add(testLed);}
+ }else if(agent.id==="knowledge_manager"){
+  for(let i=0;i<5;i++){const book=new T.Mesh(new T.BoxGeometry(.13,.45,.3),mat([0x3b78a0,0x7c69a8,0x4e927d,0xb18a50,0x5279a6][i]));book.position.set(2.35+i*.15,1.1,-1.8);scene.add(book);}
+ }
  const pot=new T.Mesh(new T.CylinderGeometry(.18,.22,.32,10),mat(0x294b53));pot.position.set(-2.8,.16,2.8);scene.add(pot);
  const plant=new T.Mesh(new T.SphereGeometry(.34,10,8),mat(0x287e75));plant.position.set(-2.8,.5,2.8);scene.add(plant);
  const seat=new T.Mesh(new T.BoxGeometry(.82,.15,.75),mat(0x203958));seat.position.set(0,.58,.55);scene.add(seat);
