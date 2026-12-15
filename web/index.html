@@ -89,6 +89,11 @@
       </section>
       <section class="panel missions-panel laboratory-panel">
         <div class="section-heading"><div><span class="eyebrow">PRODUCTION</span><h2>Laboratoire central</h2></div><span class="tag">Privé · projet actif</span></div>
+        <form id="lab-upload-form" class="lab-upload-form">
+          <label for="lab-files">Ajouter des fichiers au Laboratoire</label>
+          <input id="lab-files" type="file" multiple accept=".txt,.md,.json,.pdf,.png,.jpg,.jpeg,.glb,.zip">
+          <button class="button button-secondary" type="submit">Importer les fichiers</button>
+        </form>
         <div id="artifact-list" class="mission-list"><p class="empty-state">Chargement des livrables…</p></div>
       </section>
       <p class="disclaimer">Les spécialistes répondent via Gemini et Web Researcher utilise Tavily. Les résultats des missions sont archivés dans le Laboratoire privé du projet. Les actions sensibles restent soumises à approbation.</p>
