@@ -68,9 +68,42 @@ function renderLoop(){
  }
  state.mixer?.update(state.clock.getDelta());state.renderer.render(state.scene,state.camera);frame=requestAnimationFrame(renderLoop);
 }
+function render2DFallback(dialog,agent){
+ const panel=dialog.querySelector(".agent-scene-panel");
+ const canvas=panel?.querySelector("canvas");
+ if(!panel)return;
+ if(canvas)canvas.style.display="none";
+ panel.querySelector(".agent-2d-fallback")?.remove();
+ const fallback=document.createElement("div");
+ fallback.className="agent-2d-fallback";
+ fallback.setAttribute("role","img");
+ fallback.setAttribute("aria-label","Bureau virtuel avec mini-robot assistant, écrans et poste de développement");
+ fallback.innerHTML=`
+  <div class="fallback-room-glow"></div>
+  <div class="fallback-room-grid"></div>
+  <div class="fallback-window"><i></i><i></i><i></i><span> NEXTGEN LAB / ${String(agent.name||"AGENT").toUpperCase()} </span></div>
+  <div class="fallback-shelf"><b></b><b></b><b></b></div>
+  <div class="fallback-desk">
+   <div class="fallback-monitor monitor-left"><i></i><i></i><i></i><i></i></div>
+   <div class="fallback-monitor monitor-right"><i></i><i></i><i></i><i></i></div>
+   <div class="fallback-keyboard"></div><div class="fallback-desk-leg"></div>
+  </div>
+  <div class="fallback-robot" aria-hidden="true">
+   <div class="fallback-antenna"></div><div class="fallback-head"><i></i><i></i><b></b></div>
+   <div class="fallback-body"><i></i></div><div class="fallback-arm arm-left"></div><div class="fallback-arm arm-right"></div>
+   <div class="fallback-leg leg-left"></div><div class="fallback-leg leg-right"></div>
+   <div class="fallback-shadow"></div>
+  </div>
+  <div class="fallback-floor"></div>
+  <div class="fallback-caption"><strong>${String(agent.name||"AGENT")}</strong><span>ESPACE DE TRAVAIL ACTIF · MODE COMPATIBLE</span></div>`;
+ panel.prepend(fallback);
+ const note=dialog.querySelector("[data-model-note]");
+ if(note)note.textContent="Mode compatible activé : bureau et mini-robot 2D affichés. La 3D reste facultative.";
+}
 export async function openAgentWorkspace(agent){
  const dialog=document.getElementById("agent-workspace-dialog");if(!dialog)return;
  activeAgent=agent;demoWork=false;conversationHistory=[];loadToken++;const token=loadToken;
+ const oldFallback=dialog.querySelector('.agent-2d-fallback');if(oldFallback)oldFallback.remove();const workspaceCanvas=dialog.querySelector('canvas');if(workspaceCanvas)workspaceCanvas.style.display='block';
  dialog.querySelector("[data-agent-name]").textContent=agent.name;
  dialog.querySelector("[data-agent-index]").textContent=agent.indexLabel;
  dialog.querySelector("[data-agent-specialty]").textContent=agent.specialty;
@@ -93,7 +126,7 @@ export async function openAgentWorkspace(agent){
   observer=new ResizeObserver(()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);});
   observer.observe(canvas);
   state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
- }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});dialog.querySelector("[data-model-note]").textContent="WebGL/Three.js indisponible sur cet appareil. Le panneau reste accessible.";console.warn("3D workspace unavailable",error);}
+ }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
  dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";setBubble(demoWork?"Animation visuelle de démonstration : aucune tâche réelle n'est exécutée.":"Je suis prêt à recevoir une mission.","thinking");};
  dialog.querySelector("[data-chat-form]").onsubmit=async event=>{
