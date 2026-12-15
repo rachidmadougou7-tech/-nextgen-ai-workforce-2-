@@ -246,8 +246,7 @@ $("signout").addEventListener("click", async () => {
   showAuth();
 });
 
-$("browser-run-test")?.addEventListener("click", async () => {
-  const button =$("new-project").addEventListener("click", () => $("project-dialog").showModal());
+$("new-project").addEventListener("click", () => $("project-dialog").showModal());
 $("project-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = $("project-name").value.trim();
