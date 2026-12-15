@@ -157,12 +157,9 @@ export async function openAgentWorkspace(agent){
  try{
   if(!THREE)THREE=await import(THREE_CDN);
   stopRender();
+  if(observer){observer.disconnect();observer=null;}
   if(state?.renderer)state.renderer.dispose();
   state=createScene(dialog.querySelector("canvas"),agent);
-  if(observer)observer.disconnect();
-  const canvas=dialog.querySelector("canvas");
-  observer=new ResizeObserver(()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);});
-  observer.observe(canvas);
   state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
  }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
