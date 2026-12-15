@@ -148,3 +148,64 @@ export async function openAgentWorkspace(agent){
  };
  dialog.addEventListener("close",()=>{stopRender();if(observer){observer.disconnect();observer=null;}},{once:true});
 }
+
+let campusState=null,campusFrame=0,campusObserver=null;
+export async function openCampusCenter(){
+ const dialog=document.getElementById("campus-center-dialog"),canvas=dialog?.querySelector("canvas");
+ if(!dialog||!canvas)return;
+ dialog.showModal();
+ try{
+  if(!THREE)THREE=await import(THREE_CDN);
+  if(campusState){campusState.renderer.dispose();campusState=null;}
+  const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x10243b);scene.fog=new T.Fog(0x10243b,15,34);
+  const camera=new T.PerspectiveCamera(43,1,.1,90);camera.position.set(10,9,13);camera.lookAt(0,.5,0);
+  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.1));renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;
+  scene.add(new T.HemisphereLight(0xc6edff,0x233b38,2.4));
+  const sun=new T.DirectionalLight(0xffe4bb,2.1);sun.position.set(5,9,4);scene.add(sun);
+  const floor=new T.Mesh(new T.PlaneGeometry(22,22),new T.MeshStandardMaterial({color:0x284a50,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
+  const pathMat=new T.MeshStandardMaterial({color:0x718b8c,roughness:1});
+  const path=new T.Mesh(new T.BoxGeometry(3,.035,18),pathMat);path.position.y=.01;scene.add(path);
+  const mat=(c,e=0)=>new T.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?.25:0,roughness:.75});
+  const cafe=new T.Mesh(new T.BoxGeometry(5,1.5,2.3),mat(0x34516a,0x1b4961));cafe.position.set(-5,.75,-4);scene.add(cafe);
+  const roof=new T.Mesh(new T.BoxGeometry(5.3,.16,2.6),mat(0x67dce8,0x2c9aaf));roof.position.set(-5,1.58,-4);scene.add(roof);
+  const counter=new T.Mesh(new T.BoxGeometry(3,.85,.6),mat(0x1c334a));counter.position.set(-5,.5,-2.55);scene.add(counter);
+  const tableMat=mat(0x334c68,0x1d4b63);
+  [[-2,-2],[2,-2],[-2,3],[2,3]].forEach(([x,z])=>{
+   const top=new T.Mesh(new T.CylinderGeometry(.72,.72,.12,16),tableMat);top.position.set(x,.9,z);scene.add(top);
+   const leg=new T.Mesh(new T.CylinderGeometry(.09,.12,.85,8),tableMat);leg.position.set(x,.43,z);scene.add(leg);
+   for(const side of [-1,1]){const chair=new T.Mesh(new T.BoxGeometry(.55,.65,.55),mat(0x526d83));chair.position.set(x+side*1.05,.35,z);scene.add(chair);}
+  });
+  const tree=(x,z)=>{const trunk=new T.Mesh(new T.CylinderGeometry(.13,.18,1.4,8),mat(0x795b43));trunk.position.set(x,.7,z);scene.add(trunk);const crown=new T.Mesh(new T.SphereGeometry(.85,10,8),mat(0x34816c));crown.position.set(x,1.75,z);scene.add(crown);};
+  [[-8,2],[8,-3],[-8,-7],[8,7]].forEach(p=>tree(p[0],p[1]));
+  const fountain=new T.Mesh(new T.CylinderGeometry(1.2,1.35,.25,24),mat(0x48758a,0x245d78));fountain.position.set(0,.12,0);scene.add(fountain);
+  const water=new T.Mesh(new T.CylinderGeometry(.92,.92,.035,24),new T.MeshBasicMaterial({color:0x53cfe5,transparent:true,opacity:.75}));water.position.set(0,.27,0);scene.add(water);
+  const colors=[0x55e7ff,0x4ee5ff,0xa58bff,0x55e7ff,0x9dffbd,0xffc77b];
+  const names=["Workforce Manager","Software Engineer","Web Researcher","3D Architect","Quality Assurance","Knowledge Manager"];
+  const bots=names.map((name,i)=>{
+   const bot=fallbackRobot(T);bot.scale.setScalar(.62);const angle=i*Math.PI/3;bot.position.set(Math.cos(angle)*3.2,0,Math.sin(angle)*3.2);scene.add(bot);
+   const halo=new T.Mesh(new T.TorusGeometry(.42,.018,6,24),new T.MeshBasicMaterial({color:colors[i]}));halo.rotation.x=Math.PI/2;halo.position.y=.035;bot.add(halo);
+   return {bot,name,home:new T.Vector3(Math.cos(angle)*3.2,0,Math.sin(angle)*3.2),target:new T.Vector3(Math.cos(angle+1.1)*3.2,0,Math.sin(angle+1.1)*3.2),offset:i*.9};
+  });
+  const resize=()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
+  campusObserver=new ResizeObserver(resize);campusObserver.observe(canvas);resize();
+  campusState={scene,camera,renderer,bots,started:performance.now()};
+  const loop=()=>{
+   if(!campusState||!dialog.open)return;
+   const t=(performance.now()-campusState.started)/1000;
+   campusState.bots.forEach(({bot,home,target,offset})=>{
+    const phase=(t+offset)%12,walk=phase>2&&phase<8;
+    const goal=walk?target:home;bot.position.lerp(goal,.018);
+    bot.position.y=.012+Math.sin(t*2+offset)*.018;
+    bot.rotation.y=Math.atan2(goal.x-bot.position.x,goal.z-bot.position.z);
+    (bot.userData.arms||[]).forEach((arm,j)=>arm.rotation.z=walk?Math.sin(t*7+offset+j)*.28:Math.sin(t+offset+j)*.08);
+   });
+   renderer.render(scene,camera);campusFrame=requestAnimationFrame(loop);
+  };
+  cancelAnimationFrame(campusFrame);loop();
+ }catch(error){console.warn("Campus center 3D unavailable",error);const note=dialog.querySelector("[data-campus-note]");if(note)note.textContent="Le centre 3D est indisponible sur cet appareil pour le moment.";}
+}
+document.getElementById("campus-center-dialog")?.addEventListener("close",()=>{
+ cancelAnimationFrame(campusFrame);campusObserver?.disconnect();campusObserver=null;
+ campusState?.renderer.dispose();campusState=null;
+});
