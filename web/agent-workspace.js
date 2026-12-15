@@ -109,8 +109,8 @@ export async function openAgentWorkspace(agent){
  dialog.querySelector("[data-agent-specialty]").textContent=agent.specialty;
  dialog.querySelector("[data-agent-description]").textContent=agent.description;
  dialog.querySelector("[data-agent-missions]").textContent=agent.missions;
- const aiConnected=agent.id==="software_engineer"&&typeof agent.onSendMessage==="function";
- dialog.querySelector("[data-agent-status]").textContent=aiConnected?"IA CONNECTÉE — GEMINI · MODE PILOTE":"MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
+ const aiConnected=typeof agent.onSendMessage==="function";
+ dialog.querySelector("[data-agent-status]").textContent=aiConnected?"IA CONNECTÉE — "+(agent.aiLabel||"GEMINI"):"MODE VISUEL — IA SPÉCIALISTE NON CONNECTÉE";
  dialog.querySelector("[data-chat-list]").innerHTML=aiConnected?'<p class="agent-chat-empty">Software Engineer est connecté à Gemini. Décrivez votre besoin technique pour commencer.</p>':'<p class="agent-chat-empty">Écrivez au spécialiste. Le dialogue reste en démonstration tant que son moteur IA n’est pas connecté.</p>';
  const chatInput=dialog.querySelector("[data-chat-input]");
  chatInput.placeholder=aiConnected?"Décrivez le code ou le problème à analyser…":"Dialogue de démonstration";
