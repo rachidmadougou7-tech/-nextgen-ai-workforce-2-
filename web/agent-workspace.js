@@ -59,6 +59,33 @@ function createScene(canvas,agent){
  }
  const pot=new T.Mesh(new T.CylinderGeometry(.18,.22,.32,10),mat(0x294b53));pot.position.set(-2.8,.16,2.8);scene.add(pot);
  const plant=new T.Mesh(new T.SphereGeometry(.34,10,8),mat(0x287e75));plant.position.set(-2.8,.5,2.8);scene.add(plant);
+
+ // Rich private-office dressing: rug, window frame, second display, lamp, fan,
+ // wall art, storage, desk accessories and specialist-specific ambience.
+ const rug=new T.Mesh(new T.BoxGeometry(5.8,.035,3.1),mat(0x172b49,accent,.15,.92));rug.position.set(0,.015,.45);scene.add(rug);
+ const rugEdge=new T.Mesh(new T.BoxGeometry(5.9,.018,3.2),new T.MeshBasicMaterial({color:accent}));rugEdge.position.set(0,.037,.45);scene.add(rugEdge);
+ const frameMat=mat(0x314d6b,accent,.5,.3);
+ [[-1.72,1.85,-3.86],[1.72,1.85,-3.86]].forEach(([x,y,z])=>{const frame=new T.Mesh(new T.BoxGeometry(1.35,1.12,.09),frameMat);frame.position.set(x,y,z);scene.add(frame);const pane=new T.Mesh(new T.PlaneGeometry(1.19,.96),new T.MeshBasicMaterial({color:0x163e60}));pane.position.set(x,y,z+.052);scene.add(pane);});
+ const monitor2=new T.Mesh(new T.BoxGeometry(.98,.67,.075),mat(0x071323,accent,.35,.25));monitor2.position.set(1.08,1.55,-2.0);scene.add(monitor2);
+ const monitor2Glass=new T.Mesh(new T.PlaneGeometry(.85,.53),new T.MeshBasicMaterial({color:accent}));monitor2Glass.position.set(1.08,1.55,-1.957);scene.add(monitor2Glass);
+ const monitorStand=new T.Mesh(new T.BoxGeometry(.09,.25,.09),mat(0x8195ad,.0,.65,.35));monitorStand.position.set(1.08,1.17,-2.0);scene.add(monitorStand);
+ const deskDrawer=new T.Mesh(new T.BoxGeometry(.48,.42,.9),mat(0x1b304d));deskDrawer.position.set(-1.08,.62,-1.55);scene.add(deskDrawer);
+ const mug=new T.Mesh(new T.CylinderGeometry(.105,.09,.19,12),mat(0x9edce8,accent,.1,.25));mug.position.set(-1.12,1.1,-1.15);scene.add(mug);
+ const mugHandle=new T.Mesh(new T.TorusGeometry(.07,.018,6,14),mat(0x9edce8));mugHandle.position.set(-1.02,1.1,-1.15);mugHandle.rotation.y=Math.PI/2;scene.add(mugHandle);
+ const lampBase=new T.Mesh(new T.CylinderGeometry(.16,.2,.06,12),mat(0x354f6c));lampBase.position.set(1.42,1.04,-1.28);scene.add(lampBase);
+ const lampStem=new T.Mesh(new T.CylinderGeometry(.025,.035,.55,8),mat(0x8ca9c4));lampStem.position.set(1.42,1.32,-1.28);scene.add(lampStem);
+ const lampShade=new T.Mesh(new T.ConeGeometry(.22,.24,12),mat(0x4b6587,accent));lampShade.position.set(1.42,1.62,-1.28);scene.add(lampShade);
+ const wallArt=new T.Group();const artFrame=new T.Mesh(new T.BoxGeometry(1.25,.82,.08),mat(0x203b5b,accent));wallArt.add(artFrame);const artPanel=new T.Mesh(new T.PlaneGeometry(1.08,.65),new T.MeshBasicMaterial({color:accent}));artPanel.position.z=.047;wallArt.add(artPanel);wallArt.position.set(2.25,2.05,-3.82);scene.add(wallArt);
+ const wallClock=new T.Mesh(new T.CylinderGeometry(.27,.27,.06,24),mat(0xd5e5f2));wallClock.rotation.x=Math.PI/2;wallClock.position.set(-2.7,2.08,-3.78);scene.add(wallClock);
+ const clockHand=new T.Mesh(new T.BoxGeometry(.025,.18,.025),mat(0x20304a));clockHand.position.set(-2.7,2.08,-3.72);scene.add(clockHand);
+ const bookcase=new T.Mesh(new T.BoxGeometry(.85,1.7,.48),mat(0x203b5b));bookcase.position.set(3.35,.85,2.55);scene.add(bookcase);
+ for(let row=0;row<3;row++){const shelf=new T.Mesh(new T.BoxGeometry(.78,.045,.5),mat(0x64819d));shelf.position.set(3.35,.42+row*.48,2.55);scene.add(shelf);for(let col=0;col<3;col++){const book=new T.Mesh(new T.BoxGeometry(.13,.32,.28),mat([0x42a7c4,0x927ad1,0x58a88d][(row+col)%3]));book.position.set(3.1+col*.22,.6+row*.48,2.52);scene.add(book);}}
+ const fanRoot=new T.Group();fanRoot.position.set(-1.8,2.48,-.4);scene.add(fanRoot);const fanHub=new T.Mesh(new T.SphereGeometry(.12,10,8),mat(0x9db7cf));fanRoot.add(fanHub);for(let blade=0;blade<4;blade++){const bladeMesh=new T.Mesh(new T.BoxGeometry(.72,.035,.13),mat(0x4d6b8a));bladeMesh.rotation.y=blade*Math.PI/2;bladeMesh.position.x=Math.cos(blade*Math.PI/2)*.36;bladeMesh.position.z=Math.sin(blade*Math.PI/2)*.36;fanRoot.add(bladeMesh);}
+ const floorLamp=new T.Group();floorLamp.position.set(3.35,0,-.2);scene.add(floorLamp);const pole=new T.Mesh(new T.CylinderGeometry(.035,.045,1.65,8),mat(0x7893ac));pole.position.y=.83;floorLamp.add(pole);const shade=new T.Mesh(new T.ConeGeometry(.3,.38,12),mat(0x344f70,accent));shade.position.y=1.72;floorLamp.add(shade);
+ const secondPlantPot=new T.Mesh(new T.CylinderGeometry(.16,.2,.28,10),mat(0x795b43));secondPlantPot.position.set(3.25,.14,-2.9);scene.add(secondPlantPot);const leaves=new T.Mesh(new T.SphereGeometry(.32,10,8),mat(0x348b70));leaves.position.set(3.25,.48,-2.9);scene.add(leaves);
+ // Distinct room identity is reinforced by an accent light and a specialist prop.
+ const accentStrip=new T.Mesh(new T.BoxGeometry(5.6,.045,.045),new T.MeshBasicMaterial({color:accent}));accentStrip.position.set(0,2.52,-3.82);scene.add(accentStrip);
+
  const seat=new T.Mesh(new T.BoxGeometry(.82,.15,.75),mat(0x203958));seat.position.set(0,.58,.55);scene.add(seat);
  const back=new T.Mesh(new T.BoxGeometry(.82,.78,.12),mat(0x203958));back.position.set(0,.98,.9);scene.add(back);
  const robot=fallbackRobot(T);robot.position.set(0,0,2.15);robot.scale.setScalar(.72);scene.add(robot);
@@ -175,7 +202,7 @@ export async function openAgentWorkspace(agent){
   if(observer){observer.disconnect();observer=null;}
   if(state?.renderer)state.renderer.dispose();
   state=createScene(dialog.querySelector("canvas"),agent);
-  state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
+  state.ring.material.color.setHex(agent.accent);try{await loadModel(agent.modelUrl,token);}catch(modelError){console.warn("GLB indisponible : conservation du mini-bot procédural 3D.",modelError);const note=dialog.querySelector("[data-model-note]");if(note)note.textContent="Bureau 3D actif · mini-bot de secours affiché (modèle GLB indisponible).";}renderLoop();
  }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
  dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";dialog.querySelector(".agent-2d-fallback")?.classList.toggle("is-working",demoWork);setBubble(demoWork?"Je rejoins mon poste et commence une séquence de travail visuelle.":"Je quitte mon poste et retourne dans mon espace de repos.","thinking")};
@@ -212,7 +239,7 @@ export async function openCampusCenter(){
   if(!THREE)THREE=await import(THREE_CDN);
   if(campusState){campusState.renderer.dispose();campusState=null;}
   const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x10243b);scene.fog=new T.Fog(0x10243b,15,34);
-  const camera=new T.PerspectiveCamera(43,1,.1,90);camera.position.set(10,9,13);camera.lookAt(0,.5,0);
+  const camera=new T.PerspectiveCamera(43,1,.1,90);camera.position.set(8.2,7.2,10.4);camera.lookAt(0,.55,0);
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.1));renderer.shadowMap.enabled=false;renderer.outputColorSpace=T.SRGBColorSpace;
   scene.add(new T.HemisphereLight(0xc6edff,0x233b38,2.4));
@@ -237,9 +264,9 @@ export async function openCampusCenter(){
   const colors=[0x55e7ff,0x4ee5ff,0xa58bff,0x55e7ff,0x9dffbd,0xffc77b];
   const names=["Workforce Manager","Software Engineer","Web Researcher","3D Architect","Quality Assurance","Knowledge Manager"];
   const bots=names.map((name,i)=>{
-   const bot=fallbackRobot(T);bot.scale.setScalar(.62);const angle=i*Math.PI/3;bot.position.set(Math.cos(angle)*3.2,0,Math.sin(angle)*3.2);scene.add(bot);
+   const bot=fallbackRobot(T);bot.scale.setScalar(.88);const angle=i*Math.PI/3;bot.position.set(Math.cos(angle)*3.5,0,Math.sin(angle)*3.5);scene.add(bot);
    const halo=new T.Mesh(new T.TorusGeometry(.42,.018,6,24),new T.MeshBasicMaterial({color:colors[i]}));halo.rotation.x=Math.PI/2;halo.position.y=.035;bot.add(halo);
-   return {bot,name,home:new T.Vector3(Math.cos(angle)*3.2,0,Math.sin(angle)*3.2),target:new T.Vector3(Math.cos(angle+1.1)*3.2,0,Math.sin(angle+1.1)*3.2),offset:i*.9};
+   return {bot,name,home:new T.Vector3(Math.cos(angle)*3.5,0,Math.sin(angle)*3.5),target:new T.Vector3(Math.cos(angle+1.1)*3.5,0,Math.sin(angle+1.1)*3.5),offset:i*.9};
   });
   const resize=()=>{const w=Math.max(canvas.clientWidth,1),h=Math.max(canvas.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   campusObserver=new ResizeObserver(resize);campusObserver.observe(canvas);resize();
@@ -248,8 +275,9 @@ export async function openCampusCenter(){
    if(!campusState||!dialog.open)return;
    const t=(performance.now()-campusState.started)/1000;
    campusState.bots.forEach(({bot,home,target,offset})=>{
-    const phase=(t+offset)%12,walk=phase>2&&phase<8;
-    const goal=walk?target:home;bot.position.lerp(goal,.018);
+    const phase=(t+offset)%36,walk=phase>5&&phase<15,visitCafe=phase>=15&&phase<23,meet=phase>=23&&phase<30;
+    const cafeStop=new T.Vector3(-3.7,0,-2.7),meetingStop=new T.Vector3(1.8,0,2.2);
+    const goal=visitCafe?cafeStop:meet?meetingStop:walk?target:home;bot.position.lerp(goal,.024);
     bot.position.y=.012+Math.sin(t*2+offset)*.018;
     bot.rotation.y=Math.atan2(goal.x-bot.position.x,goal.z-bot.position.z);
     (bot.userData.arms||[]).forEach((arm,j)=>arm.rotation.z=walk?Math.sin(t*7+offset+j)*.28:Math.sin(t+offset+j)*.08);
