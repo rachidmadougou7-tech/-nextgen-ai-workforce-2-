@@ -27,8 +27,19 @@ function initBrowserRunTest() {
         let detail = error.message || "Erreur de connexion à la fonction.";
         try {
           const body = await error.context?.json?.();
-          if (body?.message) detail = body.message;
+          if (body?.message) {
+            detail = body.message;
+            if (body.status === "configuration_missing") {
+              detail += " Diagnostic sécurisé — jeton API présent : " + (body.has_api_token ? "oui" : "non")
+                + " ; identifiant du compte présent : " + (body.has_account_id ? "oui" : "non") + ".";
+            }
+          }
         } catch {}
+        throw new Error(detail);
+      }
+      if (data?.status === "configuration_missing") {
+        const detail = "Configuration incomplète — jeton API présent : " + (data.has_api_token ? "oui" : "non")
+          + " ; identifiant du compte présent : " + (data.has_account_id ? "oui" : "non") + ".";
         throw new Error(detail);
       }
       if (data?.status !== "success") {
