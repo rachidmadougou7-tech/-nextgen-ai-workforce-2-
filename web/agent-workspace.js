@@ -175,8 +175,21 @@ export async function openAgentWorkspace(agent){
   if(observer){observer.disconnect();observer=null;}
   if(state?.renderer)state.renderer.dispose();
   state=createScene(dialog.querySelector("canvas"),agent);
-  state.ring.material.color.setHex(agent.accent);await loadModel(agent.modelUrl,token);renderLoop();
- }catch(error){void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});render2DFallback(dialog,agent);console.warn("3D workspace unavailable; 2D fallback enabled",error);}
+  state.ring.material.color.setHex(agent.accent);
+  renderLoop();
+  try { await loadModel(agent.modelUrl,token); }
+  catch(modelError) {
+   void captureAgentError({agentId:agent.id,stage:"glb_model",provider:"threejs",error:modelError});
+   const note=dialog.querySelector("[data-model-note]");
+   if(note)note.textContent="Bureau 3D actif · robot 3D intégré utilisé (modèle GLB indisponible).";
+   console.warn("GLB unavailable; keeping procedural 3D robot",modelError);
+  }
+ }catch(error){
+  void captureAgentError({agentId:agent.id,stage:"workspace_3d",provider:"threejs",error});
+  const note=dialog.querySelector("[data-model-note]");
+  if(note)note.textContent="Rendu 3D indisponible : "+(error?.message||"erreur WebGL");
+  console.error("3D workspace renderer failed",error);
+ }
  dialog.querySelector("[data-prepare-agent-mission]").onclick=()=>agent.onPrepareMission?.();
  dialog.querySelector("[data-work-toggle]").onclick=()=>{demoWork=!demoWork;dialog.querySelector("[data-work-toggle]").textContent=demoWork?"Arrêter l'animation de travail":"Lancer l'animation de travail";dialog.querySelector(".agent-2d-fallback")?.classList.toggle("is-working",demoWork);setBubble(demoWork?"Je rejoins mon poste et commence une séquence de travail visuelle.":"Je quitte mon poste et retourne dans mon espace de repos.","thinking")};
  dialog.querySelector("[data-chat-form]").onsubmit=async event=>{

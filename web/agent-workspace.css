@@ -188,5 +188,5 @@
 .campus-center-labels{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 .campus-center-labels span{padding:5px 8px;border:1px solid #7eeaff55;border-radius:20px;background:#08182dcc;color:#b8f4ff;font-size:9px;letter-spacing:.1em}
 .campus-agent-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.campus-agent-roster span{padding:9px;border:1px solid #85caff2b;border-radius:10px;background:#ffffff08;color:#c9ddf6;font-size:11px}
+.campus-agent-roster button{padding:10px;border:1px solid #85caff2b;border-radius:10px;background:#ffffff08;color:#c9ddf6;font-size:11px;text-align:left;min-height:44px;cursor:pointer}.campus-agent-roster button:active,.campus-agent-roster button:focus-visible{border-color:#65eaff;outline:none;background:#1b4561}
 @media(max-width:600px){.campus-center-shell{padding:12px}.campus-center-shell h2{font-size:17px}.campus-agent-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.campus-center-scene canvas{height:44dvh}}
