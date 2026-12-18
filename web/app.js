@@ -149,7 +149,8 @@ async function loadDashboard() {
           });
           if (error) throw error;
           if (!data?.reply) throw new Error(data?.error || "Le spécialiste n'a pas renvoyé de réponse.");
-          return data.reply;
+          const provider = data.provider || "non communiqué par le serveur";
+          return data.reply + "\n\nFOURNISSEUR CONFIRMÉ PAR LE SERVEUR : " + provider;
         } catch (error) {
           await captureAgentError({ agentId: agent.id, projectId: activeProjectId, stage: "inference", provider: agent.id === "web_researcher" ? "gemini+tavily" : "gemini", error });
           throw error;
