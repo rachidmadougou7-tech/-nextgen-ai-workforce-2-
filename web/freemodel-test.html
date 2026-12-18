@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111a31">
+  <title>Test FreeModel — NEXTGEN</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(circle at 20% 10%,#203d62,#0b1225 55%);color:#eef5ff;font:16px system-ui,sans-serif;display:grid;place-items:center}
+    main{width:min(100%,560px);padding:26px;border:1px solid #426080;border-radius:22px;background:#111d34eF;box-shadow:0 20px 70px #0006}
+    h1{margin:0 0 8px;font-size:25px}p{color:#b9c9df;line-height:1.55}
+    button{width:100%;padding:15px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(100deg,#2fc8dc,#6d8aff);color:#071326;font-weight:750;font-size:16px}
+    button:disabled{opacity:.55}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;background:#091326;border-radius:12px;min-height:70px;color:#d8e9ff}
+    a{color:#78e4f0}small{color:#9fb4ce}
+  </style>
+</head>
+<body>
+<main>
+  <small>NEXTGEN AI WORKFORCE · DIAGNOSTIC PRIVÉ</small>
+  <h1>Test FreeModel GPT-6 Luna</h1>
+  <p>Cette page utilise la session NEXTGEN déjà ouverte sur ce navigateur. Elle envoie une courte demande de test à la fonction Supabase sécurisée. La clé API reste côté serveur.</p>
+  <p id="session">Vérification de la session…</p>
+  <button id="run" disabled>Lancer le test de connexion</button>
+  <h2>Résultat</h2>
+  <pre id="result">En attente du test.</pre>
+  <p><a href="/">← Retour au tableau de bord NEXTGEN</a></p>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const sessionLabel=document.getElementById("session");
+const run=document.getElementById("run");
+const result=document.getElementById("result");
+const {data:{session}}=await supabase.auth.getSession();
+if(session){
+  sessionLabel.textContent="Session NEXTGEN détectée. Vous pouvez lancer le test.";
+  run.disabled=false;
+}else{
+  sessionLabel.textContent="Aucune session détectée. Connectez-vous d’abord à NEXTGEN, puis ouvrez cette page dans le même navigateur.";
+  result.textContent="Connexion requise.";
+}
+run.addEventListener("click",async()=>{
+  run.disabled=true;run.textContent="Test en cours…";result.textContent="Appel de GPT-6 Luna…";
+  try{
+    const {data,error}=await supabase.functions.invoke("freemodel-test",{body:{message:"Réponds exactement : « FreeModel GPT-6 Luna est connecté à NEXTGEN. »"}});
+    if(error)throw error;
+    if(!data?.ok||!data?.reply)throw new Error(data?.error||"Réponse inattendue du service.");
+    result.textContent="SUCCÈS\nFournisseur : "+data.provider+"\nModèle : "+data.model+"\nRéponse : "+data.reply;
+  }catch(error){
+    result.textContent="ÉCHEC DU TEST\n"+(error.message||"Erreur inconnue")+(error.context?.status?"\nHTTP : "+error.context.status:"");
+  }finally{run.disabled=false;run.textContent="Relancer le test";}
+});
+</script>
+</body>
+</html>
