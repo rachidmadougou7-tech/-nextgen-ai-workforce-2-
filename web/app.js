@@ -169,9 +169,9 @@ async function loadDashboard() {
     });
   }));
 
-  document.querySelectorAll("[data-campus-agent]").forEach((button) => button.addEventListener("click", () => {
-    document.querySelector('[data-agent-id="'+button.dataset.campusAgent+'"]')?.click();
-  }));
+  document.querySelectorAll("[data-campus-agent]").forEach((button) => {
+    button.onclick = () => document.querySelector('[data-agent-id="'+button.dataset.campusAgent+'"]')?.click();
+  });
   $("mission-project").innerHTML = projects.map((p) => '<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");
   $("mission-project").value = activeProjectId;
   await loadMissions();
