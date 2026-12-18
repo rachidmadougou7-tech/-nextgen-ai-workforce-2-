@@ -12,7 +12,7 @@ const status = $("jarvis-status");
 const history = [];
 let sending = false;
 
-function addMessage(role, text, sources = []) {
+function addMessage(role, text, sources = [], provider = null) {
   const article = document.createElement("article");
   article.className = `jarvis-message ${role === "user" ? "user" : "assistant"}`;
   const label = document.createElement("strong");
@@ -20,6 +20,12 @@ function addMessage(role, text, sources = []) {
   const body = document.createElement("p");
   body.textContent = text;
   article.append(label, body);
+  if (role !== "user") {
+    const meta = document.createElement("small");
+    meta.className = "jarvis-provider";
+    meta.textContent = provider ? "FOURNISSEUR CONFIRMÉ PAR LE SERVEUR : " + provider : "FOURNISSEUR NON RENVOYÉ PAR LE SERVEUR";
+    article.append(meta);
+  }
   if (sources.length) {
     const list = document.createElement("ul");
     list.className = "jarvis-sources";
@@ -60,7 +66,7 @@ form.addEventListener("submit", async (event) => {
     if (error) throw error;
     if (!data?.reply) throw new Error(data?.error || "Réponse vide du service.");
     pending.remove();
-    addMessage("assistant", data.reply, data.sources || []);
+    addMessage("assistant", data.reply, data.sources || [], data.provider || null);
     history.push({ role: "user", text: message }, { role: "model", text: data.reply });
     status.textContent = Number.isInteger(data.remaining_today)
       ? `Demandes restantes aujourd'hui : ${data.remaining_today} sur 20.`
